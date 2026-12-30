@@ -1,6 +1,14 @@
 # RX1 属性检查 · 0.04.04
 
-Read-only Android OTG check for the original RX1. The UI is in Chinese. It reads standard camera property descriptions, without downloading images or installing wheel settings.
+## English
+
+This Android app checks the standard USB properties reported by the original RX1. It reads property descriptions without downloading photos or changing the camera. For wheel controls, use the [Windows loader](../README.en.md).
+
+Connect the camera to an Android phone via USB OTG. The app uses Chinese labels. Tap **确认是 RX1，授权并检查** (Confirm RX1, authorize and check) or **检查属性** (Check properties). Verify the device before accepting the USB permission prompt. The app compares two property lists from the same check.
+
+On one RX1, version 0.04.04 saw five property codes. Of 27 standard properties checked, only read-only battery level matched. ISO was absent.
+
+## 中文
 
 在 Android 手机上用 OTG 连接相机。打开应用，确认设备后选择“确认是 RX1，授权并检查”或“检查属性”。如出现系统 USB 授权提示，请核对相机后再授权。程序对照连接前后两份清单。
 

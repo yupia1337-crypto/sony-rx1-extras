@@ -2,7 +2,7 @@
 
 **初代 DSC-RX1 的背面控制盘可以在取景时直接调 ISO。** 选好固定 ISO 后，转动背面的 DISP 圆盘即可逐档调整。选择 AUTO 后，普通取景中转动背盘应保持 AUTO。右上旋钮保留原来的功能。
 
-[English](README.en.md) · [实测与限制](docs/field-notes.md) · [参与换电保留研究](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
+[English guide](README.en.md) · [English field notes](docs/field-notes.en.md) · [实测与限制](docs/field-notes.md) · [参与换电保留研究](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
 
 这是 [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 的独立配套扩展，由 [yupia1337-crypto](https://github.com/yupia1337-crypto) 维护。加载器调用原项目的机型检查和地址转换接口，以及 [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的相机通信接口。背盘调节、AUTO 保护、单独撤回和测试由本项目提供。无需先加载其他解锁功能。
 

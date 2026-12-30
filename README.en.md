@@ -1,8 +1,10 @@
 # Sony RX1 Extras · Rear-wheel ISO
 
-[中文](README.md) · [Help wanted: battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
+[中文](README.md) · [Field notes and recovery](docs/field-notes.en.md) · [Help wanted: battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
 
-Turn the rear DISP wheel in still view to step through fixed ISO values. AUTO should stay on AUTO. The top dial keeps its native role.
+**Change ISO without opening a menu.** In still view, turn the rear DISP wheel to step through fixed ISO values. If you select AUTO, turning the wheel should leave it there. In manual mode the top dial still controls shutter speed.
+
+[Download the source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) · [Run the offline demo](#try-it-offline) · [Check camera compatibility](#check-the-camera)
 
 This independent companion to [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) uses upstream model checks and address translation and [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) for communication. The wheel mapping, AUTO guard, recovery logic and tests live here. No other unlocks are required.
 
@@ -12,14 +14,64 @@ This independent companion to [huchenz1/sony-rx1-ram-unlock](https://github.com/
 
 Run `python -B wheel/demo.py` from the project root with Python 3.10+. No USB connection is opened.
 
-## Use the wheel
+## Set up on Windows
 
-1. Use a local NTFS folder, Git, Python 3.10+ and a working libusb environment compatible with the [upstream project](https://github.com/huchenz1/sony-rx1-ram-unlock). Run `powershell -NoProfile -File .\setup.ps1`. Setup downloads both dependencies into `deps/` and installs Python packages in `.venv/`. It leaves drivers untouched.
-2. Use a charged battery and a reliable cable. Close other camera software. Connect one camera in Mass Storage mode. Avoid simultaneous modifications. Even status switches USB modes.
-3. Run `.\.venv\Scripts\python.exe rx1.py status`. For `Original` only, run `.\.venv\Scripts\python.exe rx1.py apply`. Skip loading if already `Active`. For `Incomplete`, restore first. Stop if the model or layout check fails.
-4. Wait for `Active` and `Camera returned to USB mass storage.` Wait for the access lamp to turn off, safely eject, then disconnect. In A mode set ISO 400, leave the menu, move one detent and back. Test both directions in AUTO and check the top dial in M.
-5. To undo, reconnect the same body on the same Windows account and run `.\.venv\Scripts\python.exe rx1.py restore`. Keep `%LOCALAPPDATA%\sony-rx1-extras\pending.json` private. Preserve it after interruptions. Check status before retrying. Never invent a replacement journal or force a mismatching layout.
+Extract the ZIP to a local NTFS folder. Open PowerShell in the folder containing `rx1.py`. You'll need Git, Python 3.10 or later and a working libusb environment compatible with the [upstream project](https://github.com/huchenz1/sony-rx1-ram-unlock).
 
-The loader changes only the wheel and ISO menu in RAM. It leaves the last ISO setting and color profiles alone. An ordinary restart once retained the mapping, but retention is unreliable. [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) tracks persistence, including **both** wheel mapping and AUTO protection.
+```powershell
+powershell -NoProfile -File .\setup.ps1
+```
 
-[Tests and contributions](CONTRIBUTING.md) · [Read-only Android app](android/) · [Color experiments](color/)
+Setup downloads both source dependencies into `deps/` and installs Python packages in `.venv/`. It leaves your drivers alone. A successful import check confirms the Python environment only.
+
+## Check the camera
+
+Use a charged battery and a reliable cable. Close other camera software and connect one camera in Mass Storage mode. Even a status check switches USB modes. Keep the cable connected until the camera returns to Mass Storage mode.
+
+```powershell
+.\.venv\Scripts\python.exe rx1.py status
+```
+
+| Status | What to do |
+| --- | --- |
+| `Original` | Run the apply command below once. |
+| `Active` | Skip loading and try the wheel. |
+| `Incomplete` | Keep the recovery record and [restore](#restore-the-original-wheel) first. |
+| Model, firmware or layout check failed | Stop and save the error message privately. |
+
+### Load the wheel mapping
+
+Only run this command from `Original`. Close any other tools that change the wheel or ISO menu.
+
+```powershell
+.\.venv\Scripts\python.exe rx1.py apply
+```
+
+Wait for `Active` and `Camera returned to USB mass storage.` Once the access lamp goes out, safely eject and unplug the camera.
+
+### Try it in still view
+
+1. In A mode, use Fn to select ISO 400. Close the menu.
+2. Turn the rear wheel one click, then one click back. ISO should change and return to 400.
+3. Select AUTO, leave the menu and repeat. Check that AUTO is still selected.
+4. Switch to M and check that the top dial still sets shutter speed. Stop and restore if the controls behave unexpectedly.
+
+## Restore the original wheel
+
+Reconnect the same camera using the same computer and Windows account.
+
+```powershell
+.\.venv\Scripts\python.exe rx1.py restore
+```
+
+Restore reverses the wheel mapping and ISO ordering. It leaves the current ISO and color settings alone. Keep `%LOCALAPPDATA%\sony-rx1-extras\pending.json` private. If a transfer stops or the record is missing, follow the [recovery instructions](docs/field-notes.en.md#recovering-after-an-interruption).
+
+## Help keep the shortcut after a battery swap
+
+One ordinary restart retained the shortcut, but removing the battery cleared it. We're looking for a way to keep **both the wheel assignment and AUTO protection** without reconnecting a phone or computer. If you've seen a related camera setting or can reproduce this behavior, please join [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). Offline test cases are welcome too.
+
+## Other tools
+
+- [Android OTG property reader](android/README.md#english) checks which standard properties the camera reports.
+- [Color experiments](color/README.md#english) include a desktop LUT, Yangtao profiles and a red-isolation trial.
+- [Contributing](CONTRIBUTING.md) covers the tests and project structure.

@@ -19,4 +19,6 @@ After [setup](README.en.md), run `.\.venv\Scripts\python.exe rx1.py check` to ve
 - [wheel/native](wheel/native/) contains **earlier offline C prototypes**. They target 32-bit ARM and are separate from the public Python loader. Check individual files with Clang, for example `clang --target=arm-none-eabi -march=armv6 -mthumb -mfloat-abi=soft -std=c11 -ffreestanding -Wall -Wextra -Werror -fsyntax-only wheel/native/rx1_iso.c`.
 - [Android](android/) and [color](color/) are independent of wheel loading. Keep pull requests scoped to one component.
 
+Include your test environment, results and rollback steps. Try hardware-related changes with synthetic data first. Leave device dumps, vendor binaries, personal logs and keys out of submissions. This project uses the [MIT license](LICENSE). Both dependencies retain their own licenses.
+
 请在变更说明里写明测试环境、实际结果和撤回方式。涉及硬件的修改请先用合成数据复现。不要提交设备转储、个人日志、厂商组件或密钥。项目采用 [MIT](LICENSE) 许可。两个上游项目独立维护，各自的许可见 [sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock/blob/main/LICENSE) 和 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE/blob/master/LICENSE.txt)。

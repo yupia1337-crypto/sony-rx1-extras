@@ -1,5 +1,7 @@
 # 初代 DSC-RX1 背盘记录
 
+[English](field-notes.en.md)
+
 ## 结果和范围
 
 | 版本 | 已观察到 | 尚待验证 |
