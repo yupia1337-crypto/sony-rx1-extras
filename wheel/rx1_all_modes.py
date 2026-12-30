@@ -148,8 +148,9 @@ def run(cam, walker, action, path):
     stage = checkpoint(state)
     print(f"DSC-RX1, group switch={enabled}, trial regions={stage}/{len(REGIONS)}", flush=True)
     if action == "status":
-        print("Original" if state == PRIOR else "Active" if state == AFTER else "Incomplete")
-        return
+        label = "Original" if state == PRIOR else "Active" if state == AFTER else "Incomplete"
+        print(label)
+        return "disabled" if state == PRIOR and enabled != 1 else label.lower()
     require(action == "test" and enabled == 1 and state == PRIOR, "Trial preflight failed")
     if path.exists():
         archive_reset(cam, walker, path, pa)

@@ -8,6 +8,8 @@ The main open question is [keeping rear-wheel ISO across battery swaps](https://
 
 Double-click `Build.cmd` for the portable Windows app. Run `.\Build.cmd --ci` for unattended builds. Optional Android and ARM builds use `.\Build.cmd --all` with the SDKs described in the guides.
 
+The desktop app starts in [Gui.cs](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/tools/Gui.cs). Its bilingual view and command bridge are in `tools/Window.cs` and `tools/desktop.py`. Use `RX1-cli.exe demo` in the portable folder to exercise the complete simulation. Both commands and screenshots are covered in the developer guides.
+
 ## Checks without a camera
 
 Run from the project root with Python 3.10 or later.

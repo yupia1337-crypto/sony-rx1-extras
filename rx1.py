@@ -12,17 +12,25 @@ from wheel import rx1_all_modes as iso
 ROOT = Path(__file__).resolve().parent
 
 
-def check_camera():
+def camera_presence():
     command = r"""
     $ErrorActionPreference='Stop'
     $sony = @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_054C*' })
-    if ($sony.Count -ne 1 -or $sony[0].Status -ne 'OK' -or
-        $sony[0].FriendlyName -ne 'DSC-RX1' -or
-        $sony[0].InstanceId -notlike 'USB\VID_054C&PID_052C\*') { exit 2 }
+    if (!$sony.Count) { exit 2 }
+    if ($sony.Count -ne 1) { exit 3 }
+    if ($sony[0].InstanceId -notlike 'USB\VID_054C&PID_052C\*') { exit 4 }
+    if ($sony[0].Status -ne 'OK') { exit 5 }
+    $svc = Get-PnpDeviceProperty -InstanceId $sony[0].InstanceId -KeyName 'DEVPKEY_Device_Service' -ErrorAction SilentlyContinue
+    if ($svc.Data -eq 'USBSTOR') { exit 5 }
+    if ($sony[0].FriendlyName -ne 'DSC-RX1') { exit 4 }
     """
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                             timeout=25, creationflags=subprocess.CREATE_NO_WINDOW)
-    iso.require(result.returncode == 0, "Expected one connected DSC-RX1 in MSC mode")
+    return {0:"connected", 2:"absent", 3:"multiple", 4:"mode", 5:"driver"}.get(result.returncode,"windows")
+
+
+def check_camera():
+    iso.require(camera_presence() == "connected", "Expected one connected DSC-RX1 in MSC mode")
 
 
 @contextmanager
@@ -40,6 +48,11 @@ def single_instance(folder):
 
 
 def dependencies():
+    # Let a local libusb runtime work without editing the system PATH.
+    lib = ROOT / "runtime" / "libusb-1.0.dll"
+    if sys.platform == "win32" and lib.is_file():
+        from usb.backend import libusb1
+        libusb1.get_backend(find_library=lambda _: str(lib))
     for name, entry in (("Sony-PMCA-RE", "pmca/usb/sony.py"),
                         ("sony-rx1-ram-unlock", "rx1_ram_unlock.py")):
         folder = ROOT / "deps" / name
@@ -99,9 +112,11 @@ def execute(action, path, deps):
     if action == "restore":
         iso.require(path.is_file(), f"No pending record at {path}")
     with camera(*deps) as (cam, walker):
-        iso.run(cam, walker, {"apply": "test", "status": "status", "restore": "restore"}[action], path)
+        result = iso.run(cam, walker, {"apply": "test", "status": "status", "restore": "restore"}[action], path)
         if action == "apply":
-            iso.run(cam, walker, "status", path)
+            result = iso.run(cam, walker, "status", path)
+            iso.require(result == "active", "Wheel activation not confirmed")
+        return "restored" if action == "restore" else result
 
 
 def main():

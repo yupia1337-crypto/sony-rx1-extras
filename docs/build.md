@@ -1,46 +1,54 @@
-# 从源码构建 Sony RX1 Extras
+# 开发 RX1 Extras
 
-[English](build.en.md) · [背盘使用说明](../README.md) · [实测和恢复](field-notes.md)
+[English](build.en.md) · [只想拍照？打开使用教程](use.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-## 第一次构建
+## 先跑起来
 
-1. 使用 Windows 10 22H2 或 Windows 11 的 64 位电脑。[下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)，右键选“全部解压”。示例目录为 `C:\RX1`。
-2. 打开能看到 `README.md` 和 `Build.cmd` 的文件夹。双击 **Build.cmd**。第一次需要联网，构建过程中相机可以一直放在一边。
-3. 看到 **构建成功** 后，打开 `dist\RX1\RX1.exe`。输入 **1** 回车，查看模拟效果。
-4. 若要复制到另一台电脑，带走 `dist` 下的 **win-x64.zip**，整包解压后运行。请将 EXE 与同目录的运行环境放在一起。
+1. Windows 10/11 x64 上将源码 ZIP 全部解压到本地目录，例如 `C:\RX1`。用 [VS Code](https://code.visualstudio.com/) 打开包含 `Build.cmd` 的文件夹。
+2. 双击 **Build.cmd**。首次联网自动准备 Python 和依赖，编译窗口，检查两种语言的界面，再跑背盘和配色测试。相机可以保持断开。
+3. 打开 **dist\RX1\RX1.exe**，点「离线演示 → 模拟转一格」。确认 ISO 400 变成 500。右上角可以切换语言。
+4. 在 VS Code 里选“终端 → 新建终端”，使用 PowerShell。在源码根目录运行下方命令。修改源码后重新构建，`dist` 下的文件由构建脚本生成。
 
-## 先试模拟，再连相机
+```powershell
+.\Build.cmd --ci
+.\dist\RX1\RX1-cli.exe demo
+```
 
-模拟器先显示 `Original → Active → Original`，表示从原厂状态启用功能再撤回。随后显示 `400 → 500`、`500 → 640`、`AUTO → AUTO`。这些数据来自模拟器。
+看到 `Original → Active → Original`，表示模拟相机完成了启用、回读和撤回。图形界面的离线演示用于说明 ISO 步进，命令行的 demo 还会验证模拟设备数据。
 
-每次打开 EXE 选择一项。选项 1 和 2 可以在相机断开时使用。
+## 选一个入口
 
-| 选项 | 操作 | 怎样判断结果 |
+| 想改什么 | 先看哪个文件 | 怎么验证 |
 | --- | --- | --- |
-| 1 | 模拟背盘调节 | 观察上面的 ISO 变化 |
-| 2 | 检查环境 | 看到 libusb 是否可用 |
-| 3 | 查看相机状态 | `Original` 可以加载，`Active` 可以开始试拍，`Incomplete` 先撤回 |
-| 4 | 启用背盘 ISO | 只在 `Original` 时使用。等到 `Active` 和 USB 恢复提示 |
-| 5 | 恢复原厂背盘 | 在原电脑、原账户下连接同一机身，恢复后再选 3 确认 |
+| 窗口布局与背盘图 | `tools/Main.xaml` | 构建后打开 `build/screens/zh-absent.png` |
+| 双语提示、按钮和确认框 | `tools/Window.cs` 的 `Paint`、`Messages`、`Show` | `tools/Review.cs` 检查两种语言、25 个状态、5 个弹窗 |
+| USB 环境和错误提示 | `tools/desktop.py` 的 `environment`、`classify` | `wheel/test_desktop.py` |
+| ISO 数值和边界 | `wheel/iso_step.py` 的 `target_iso` | `wheel/test_iso_step.py` |
+| 真机背盘和 AUTO 保护 | `wheel/rx1_all_modes.py` 的 `ORDER`、`run` | 从 `wheel/test_all_modes.py` 的 `test_order` 开始 |
+| 断线恢复、换电重载 | `checkpoint`、`restore`、`archive_reset` | `test_disconnect_and_second_interruption`、`test_reapply_after_camera_reset` |
+| 安卓应用或配色 | [Android Studio 工程](../android/) · [配方和 LUT](../color/) | 见下方可选构建和配色测试 |
 
-选项 3 到 5 需要输入 `YES` 确认。适用机型为初代 DSC-RX1，固件 1.00，产品代码 `0080812110`。准备好电量充足的电池和数据线，将 USB 连接设为“大容量存储”，只连接一台相机。等待 `Camera returned to USB mass storage.` 且读写灯熄灭后再安全弹出。
+## 第一个改动：改按钮文字并看到成品
 
-试拍时选 A 档、ISO 400，退出菜单。机背 DISP 圆盘正反各转一格，确认 ISO 变化后回到 400。再试 AUTO，正反转动后应仍为 AUTO。换电后先选 3 查看状态。
+在 `tools/Window.cs` 中搜索 `B("Demo").Content`，把「离线演示」改成「试转背盘」，将同一行的 `Offline demo` 改成 `Try the wheel`。保存后运行 `.\Build.cmd --ci`。查看 `build/screens/zh-absent.png` 与 `en-absent.png`，然后打开新生成的 RX1.exe，切换语言核对按钮。此练习只改文字，便于第一次熟悉从编辑到构建的过程。
 
-## 想改代码，从哪里看起？
+## 点「启用背盘 ISO」后发生了什么？
 
-用 [VS Code](https://code.visualstudio.com/) 打开解压后的**源码根目录**。选“终端 → 新建终端”，使用 PowerShell。第一次运行过 `Build.cmd` 后，下文的 Python 已经准备好。
+```mermaid
+flowchart TD
+  A["Main.xaml 与 Window.cs · 检测、确认"] --> B["desktop.py · 环境、恢复记录、状态翻译"]
+  B --> C["rx1.py · 机型检查与连接"]
+  C --> D["rx1_all_modes.py · 检查、启用、回读"]
+  D --> E["恢复 USB 后返回窗口"]
+  C --> F["上游 RX1 项目与 Sony-PMCA-RE"]
+  D --> G["pending.json · 恢复记录"]
+```
 
-| 想做什么 | 先打开 | 再看 |
-| --- | --- | --- |
-| 理解 ISO 步进 | `wheel/iso_step.py` 中的 `target_iso` | `wheel/test_iso_step.py` 的固定档、AUTO 和边界用例 |
-| 研究背盘和 AUTO 保护 | `wheel/test_all_modes.py` 中的 `test_order` | `wheel/rx1_all_modes.py` 的 `ORDER` 和 `run` |
-| 研究换电后如何保留 | [实测记录](field-notes.md)和 [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) | `test_reapply_after_camera_reset` 模拟机身重置后重新加载 |
-| 调整启动菜单和构建 | `tools/Launcher.cs`、`tools/launch.py` | `Build.cmd` 和 `tools/build.py` |
-| 做配色 | [配方说明](../color/README.md)和 `color/pasm_profile.py` | `color/test_profiles.py` |
-| 改安卓 OTG 工具 | 在 [Android Studio](https://developer.android.com/studio) 打开 `android` | `MainActivity.java` 负责界面，`StandardPhotoCheck.java` 负责属性读取 |
+窗口启动先做只读环境检查。点击检测后，`desktop.py` 调用 `rx1.execute`。用户确认启用后，`apply` 会进入核心沿用的 `test` 分支，这个分支会写入相机 RAM。离线测试传入 `Table` 模拟设备。ISO 数值模型单独服务于规则练习，真机使用相机原有步进列表。检测和启用都会重新核对机身。恢复操作会先撤背盘映射，再恢复原来的 ISO 顺序。
 
-### 第一个练习：从 ISO 400 转一格
+[原项目](https://github.com/huchenz1/sony-rx1-ram-unlock)提供机型检查和地址转换，[Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE)提供 USB 通信。修改背盘行为从本仓库的 `wheel` 目录入手。改动依赖或打包清单时看 `tools/build.py`。
+
+## 第二个练习：验证固定 ISO 与 AUTO
 
 打开 `wheel/iso_step.py`，在 `FIXED_ISOS` 里找到 400，它的下一个值是 500。以下命令直接运行源码里的数值模型。
 
@@ -59,7 +67,11 @@ $py = '.\build\python-3.13.12\python.exe'
 .\Build.cmd --ci
 ```
 
-`--ci` 和双击使用相同的构建流程，结束后自动退出。便携版的 `RX1.exe check`、`RX1.exe demo` 可用于自动检查。直接传入 `status`、`apply`、`restore` 会立即执行对应操作，首次使用建议走菜单。
+使用 `RX1-cli.exe check` 和 `RX1-cli.exe demo` 可做命令行检查。命令行的 `status`、`apply` 和 `restore` 会直接执行相机操作。日常使用推荐双击 `RX1.exe`，按图形界面的确认提示操作。
+
+## 换电保留研究
+
+先读 [实测记录](field-notes.md) 和 [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1)。目前已验证重新加载能恢复临时映射。研究目标是取出电池两次，重新开机后仍能用背盘调固定 ISO，AUTO 保持自动，同时保留快门、回放和原有配色。欢迎提交原厂菜单观察、离线复现和撤回测试。
 
 ## 构建环境
 
@@ -96,5 +108,5 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 | 下载报错、超时 | 确认能访问 python.org、pypi.org、files.pythonhosted.org 和 codeload.github.com，再双击重试 |
 | 压缩包读取失败 | 把 `build\cache` 中提示的文件移到别处，再次构建以重新下载 |
 | 更新成品时提示访问被拒绝 | 退出旧的 RX1 工具，关闭占用文件的程序，再从本地可写目录构建 |
-| 选项 2 提示找不到 libusb | 对照 [libusb 的 Windows 说明](https://github.com/libusb/libusb/wiki/Windows)和[原项目准备步骤](https://github.com/huchenz1/sony-rx1-ram-unlock/blob/main/README_zh.md)，准备 64 位运行库与相机驱动后再检查 |
-| 读到 Incomplete 或连接中断 | 保留 `%LOCALAPPDATA%\sony-rx1-extras\pending.json`，按[恢复步骤](field-notes.md)操作 |
+| 窗口提示找不到 libusb | 对照 [libusb 的 Windows 说明](https://github.com/libusb/libusb/wiki/Windows)和[原项目准备步骤](https://github.com/huchenz1/sony-rx1-ram-unlock/blob/main/README_zh.md)，准备 64 位运行库与相机驱动后再检查 |
+| 上次操作未完成或连接中断 | 保留 `%LOCALAPPDATA%\sony-rx1-extras\pending.json`，按[恢复步骤](field-notes.md)操作 |

@@ -1,46 +1,54 @@
-# Build Sony RX1 Extras from source
+# Develop RX1 Extras
 
-[中文](build.md) · [Wheel guide](../README.en.md) · [Field notes and recovery](field-notes.en.md)
+[中文](build.md) · [Camera user guide](use.en.md) · [Download source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-## First build
+## Run it first
 
-1. Use a Windows 10 22H2 or Windows 11 x64 PC. [Download the source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) and choose **Extract All**. A short folder such as `C:\RX1` works well.
-2. Open the folder containing `README.md` and **double-click Build.cmd**. The first build downloads dependencies. Leave the camera disconnected.
-3. When you see **Ready**, open `dist\RX1\RX1.exe`. Enter **1** to try the simulator.
-4. To move the app to another PC, copy the **win-x64.zip** in `dist` and extract the whole archive. Keep the EXE beside its runtime and data folders.
+1. On Windows 10/11 x64, extract the source ZIP to a local folder such as `C:\RX1`. Open the folder containing `Build.cmd` in [VS Code](https://code.visualstudio.com/).
+2. Double-click **Build.cmd**. The first build downloads Python and dependencies, compiles the window, checks both languages and tests the wheel and color modules. Leave the camera disconnected.
+3. Open **dist\RX1\RX1.exe** and choose **Offline demo → Simulate one click**. Check that ISO 400 becomes 500. Switch languages at the top right.
+4. Choose Terminal → New Terminal in VS Code. From the source root run these commands in PowerShell. Edit source files and rebuild to refresh the generated app in `dist`.
 
-## Start with the simulator
+```powershell
+.\Build.cmd --ci
+.\dist\RX1\RX1-cli.exe demo
+```
 
-The simulator prints `Original → Active → Original` as it applies and undoes the mapping. It then shows `400 → 500`, `500 → 640` and `AUTO → AUTO`. These are simulated values.
+Look for `Original → Active → Original`. The window illustrates ISO steps. The command-line demo also applies, verifies and undoes the mapping on an in-memory camera.
 
-Choose one action each time you open the EXE.
+## Pick a starting point
 
-| Key | Action | Expected result |
+| Task | Open | Check |
 | --- | --- | --- |
-| 1 | Offline demo | Watch the ISO steps above |
-| 2 | Check installation | See whether libusb is available |
-| 3 | Camera status | Apply only at `Original`. At `Active`, try the wheel. At `Incomplete`, restore first. |
-| 4 | Apply | Wait for `Active` and the USB return message |
-| 5 | Restore | Use the same body, computer and Windows account. Check with 3 again. |
+| Window layout or camera drawing | `tools/Main.xaml` | Inspect `build/screens/en-absent.png` after rebuilding |
+| Language, buttons or confirmations | `Paint`, `Messages` and `Show` in `tools/Window.cs` | `tools/Review.cs` covers 25 states and 5 dialogs in each language |
+| USB detection and messages | `environment` and `classify` in `tools/desktop.py` | `wheel/test_desktop.py` |
+| ISO steps and limits | `target_iso` in `wheel/iso_step.py` | `wheel/test_iso_step.py` |
+| Live wheel mapping and AUTO guard | `ORDER` and `run` in `wheel/rx1_all_modes.py` | Start with `test_order` in `wheel/test_all_modes.py` |
+| Interrupted changes and battery swaps | `checkpoint`, `restore`, `archive_reset` | `test_disconnect_and_second_interruption`, `test_reapply_after_camera_reset` |
+| Android app or color profiles | [Android Studio project](../android/) · [Color and LUTs](../color/) | Optional builds and color tests below |
 
-Actions 3–5 require you to type `YES`. Use the original DSC-RX1 with firmware 1.00 and product code `0080812110`. Charge the battery, select Mass Storage mode and connect just one camera with a data cable. Wait for `Camera returned to USB mass storage.` and for the access lamp to go out before safely ejecting.
+## First change: rename a button
 
-In A mode, select ISO 400 and close the menu. Turn the rear DISP wheel one click each way. ISO should change and return to 400. Repeat with AUTO and check that AUTO stays selected. Use 3 to check again after a battery swap.
+Find `B("Demo").Content` in `tools/Window.cs`. Change `Offline demo` to `Try the wheel` and the corresponding Chinese text from 离线演示 to 试转背盘. Save, run `.\Build.cmd --ci` and look at `build/screens/en-absent.png` and `zh-absent.png`. Open the new RX1.exe and switch languages to see the button change. This exercise takes you through a complete edit and rebuild without touching a camera.
 
-## Where to start in the code
+## What happens when you enable the wheel?
 
-Open the **source folder** in [VS Code](https://code.visualstudio.com/). Choose Terminal → New Terminal and select PowerShell. Run `Build.cmd` once to prepare the Python interpreter used below.
+```mermaid
+flowchart TD
+  A["Main.xaml and Window.cs · Detect and confirm"] --> B["desktop.py · Checks, journal and status codes"]
+  B --> C["rx1.py · Model check and connection"]
+  C --> D["rx1_all_modes.py · Check, apply, read back"]
+  D --> E["Return to the window after USB recovery"]
+  C --> F["Upstream RX1 project and Sony-PMCA-RE"]
+  D --> G["pending.json · Recovery record"]
+```
 
-| Goal | Start here | Next |
-| --- | --- | --- |
-| Understand ISO steps | `target_iso` in `wheel/iso_step.py` | Fixed, AUTO and boundary cases in `wheel/test_iso_step.py` |
-| Work on the wheel and AUTO guard | `test_order` in `wheel/test_all_modes.py` | `ORDER` and `run` in `wheel/rx1_all_modes.py` |
-| Research battery swaps | [Field notes](field-notes.en.md) and [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) | `test_reapply_after_camera_reset` models reloading after a reset |
-| Change the menu or build | `tools/Launcher.cs` and `tools/launch.py` | `Build.cmd` and `tools/build.py` |
-| Work on color | [Profile guide](../color/README.md#english) and `color/pasm_profile.py` | `color/test_profiles.py` |
-| Work on Android OTG | Open `android` in [Android Studio](https://developer.android.com/studio) | `MainActivity.java` for the UI and `StandardPhotoCheck.java` for camera properties |
+Startup checks the local environment. Detect camera calls `rx1.execute` through `desktop.py`. After confirmation, `apply` enters the historical `test` branch in the core. **That branch writes to camera RAM on real hardware.** The offline suite passes a simulated `Table`. The numerical reference models ISO steps separately. The camera uses its native stepping list. Both detection and activation recheck the body. Restore removes the wheel binding before restoring ISO order.
 
-### First exercise: one click from ISO 400
+[The upstream project](https://github.com/huchenz1/sony-rx1-ram-unlock) provides model checks and address translation. [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) provides USB transport. Start in this project's `wheel` folder for behavior changes and `tools/build.py` for packaging.
+
+## Second exercise: test fixed ISO and AUTO
 
 Find 400 in `FIXED_ISOS` in `wheel/iso_step.py`. Its next neighbor is 500. Run the numerical model directly from source.
 
@@ -59,7 +67,11 @@ After editing the source, run the relevant tests in the same PowerShell window a
 .\Build.cmd --ci
 ```
 
-`--ci` runs the same build without pausing at the end. Use `RX1.exe check` and `RX1.exe demo` for automated checks. Command-line `status`, `apply` and `restore` execute immediately. The interactive menu asks for confirmation first.
+Use `RX1-cli.exe check` and `RX1-cli.exe demo` for command-line checks. CLI actions `status`, `apply` and `restore` operate on the camera immediately. Use the graphical RX1.exe for confirmation prompts.
+
+## Battery-swap research
+
+Read the [field notes](field-notes.en.md) and [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). A simulated reapply after reset already works. The goal is two battery swaps with fixed ISO and AUTO protection intact, no external reload, and normal shutter, playback and color behavior. Native menu observations, offline reproductions and rollback tests are welcome.
 
 ## Build environment
 
@@ -96,5 +108,5 @@ The Android app reads camera properties. The ARM objects support offline develop
 | Download timeout | Check access to python.org, pypi.org, files.pythonhosted.org and codeload.github.com, then retry |
 | Archive read error | Move the affected file out of `build\cache` and rebuild to download a fresh copy |
 | Access denied when replacing the app | Close the old app and any program holding its files open. Build in a writable local folder. |
-| Option 2 cannot find libusb | Check the [libusb Windows guide](https://github.com/libusb/libusb/wiki/Windows) and [upstream setup](https://github.com/huchenz1/sony-rx1-ram-unlock). Prepare the 64-bit runtime and camera driver, then check again. |
-| Incomplete or interrupted transfer | Keep `%LOCALAPPDATA%\sony-rx1-extras\pending.json` and follow [recovery](field-notes.en.md). |
+| USB library missing | Check the [libusb Windows guide](https://github.com/libusb/libusb/wiki/Windows) and [upstream setup](https://github.com/huchenz1/sony-rx1-ram-unlock). Prepare the 64-bit runtime and camera driver, then check again. |
+| Interrupted transfer | Keep `%LOCALAPPDATA%\sony-rx1-extras\pending.json` and follow [recovery](field-notes.en.md). |

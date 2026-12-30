@@ -10,6 +10,8 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from guide import build_guides
 BUILD = ROOT / "build"
 CACHE = BUILD / "cache"
 DIST = ROOT / "dist"
@@ -96,6 +98,7 @@ def stage(app):
     dependencies(app)
     for f in ["VERSION", "LICENSE", "rx1.py", "README.md", "README.en.md", "CONTRIBUTING.md",
               "docs/field-notes.md", "docs/field-notes.en.md", "docs/build.md", "docs/build.en.md",
+              "docs/use.md", "docs/use.en.md",
               "android/README.md", "color/README.md", "color/pasm_profile.py", "color/test_profiles.py",
               "color/YUPIA-Club-RX1-0.03.00.cube", "color/club-flash-0.01.00.json",
               "color/real-red-0.01.00.json", "color/yangtao-deep-0.02.00.json",
@@ -104,9 +107,10 @@ def stage(app):
         shutil.copyfile(ROOT / f, app / f)
     (app / "wheel").mkdir()
     for f in ["__init__", "demo", "iso_step", "rx1_all_modes", "rx1_wheel",
-              "test_all_modes", "test_iso_step", "test_public", "test_wheel"]:
+              "test_all_modes", "test_desktop", "test_iso_step", "test_public", "test_wheel"]:
         shutil.copyfile(ROOT / "wheel" / (f + ".py"), app / "wheel" / (f + ".py"))
-    shutil.copyfile(ROOT / "tools/launch.py", app / "launch.py")
+    for script in ("launch.py", "desktop.py"):
+        shutil.copyfile(ROOT / "tools" / script, app / script)
 
 
 def run(app, args):
@@ -117,7 +121,7 @@ def verify(app):
     python = app / "runtime/python.exe"
     for suite in ["wheel", "color"]:
         run(app, [python, "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", suite])
-    exe = app / "RX1.exe"
+    exe = app / "RX1-cli.exe"
     run(app, [exe, "check"])
     demo = subprocess.check_output([exe, "demo"], cwd=app, encoding="utf-8")
     print(demo, end="")
@@ -172,8 +176,23 @@ def main():
         stage(app)
         step("[3/5] Compiling RX1.exe / 编译启动器")
         compiler = WIN / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-        run(app, [compiler, "/nologo", "/codepage:65001", "/platform:x64", "/optimize+",
-                  "/out:RX1.exe", ROOT / "tools/Launcher.cs"])
+        wpf = compiler.parent / "WPF"
+        common = [compiler, "/nologo", "/codepage:65001", "/platform:x64", "/optimize+"]
+        ui = [*common, "/r:System.Xaml.dll", *[f"/r:{wpf / (x + '.dll')}" for x in
+              ("WindowsBase", "PresentationCore", "PresentationFramework")],
+              f"/resource:{ROOT / 'tools/Main.xaml'},Main.xaml"]
+        run(app, [*common, "/out:RX1-cli.exe", ROOT / "tools/Launcher.cs"])
+        run(app, [*ui, "/target:winexe", "/main:Gui", "/out:RX1.exe",
+                  ROOT / "tools/Launcher.cs", ROOT / "tools/Gui.cs", ROOT / "tools/Window.cs"])
+        run(app, [*ui, "/out:Review.exe", ROOT / "tools/Review.cs", ROOT / "tools/Window.cs"])
+        run(app, [app / "Review.exe", BUILD / "screens"])
+        (app / "Review.exe").unlink()
+        (app / "docs/images").mkdir()
+        for language in ("zh", "en"):
+            for state in ("absent", "original", "active"):
+                name = f"{language}-{state}.png"
+                shutil.copyfile(BUILD / "screens" / name, app / "docs/images" / name)
+        build_guides(app)
         step("[4/5] Offline tests and portable app checks / 离线测试与成品检查")
         verify(app)
         step("[5/5] Packaging / 打包")
