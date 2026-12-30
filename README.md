@@ -2,56 +2,38 @@
 
 **初代 DSC-RX1 的背面控制盘可以在取景时直接调 ISO。** 选好固定 ISO 后，转动背面的 DISP 圆盘即可逐档调整。选择 AUTO 后，普通取景中转动背盘应保持 AUTO。右上旋钮保留原来的功能。
 
-[English guide](README.en.md) · [English field notes](docs/field-notes.en.md) · [实测与限制](docs/field-notes.md) · [参与换电保留研究](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
+[English](README.en.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) · [中文构建教程](docs/build.md) · [Build guide](docs/build.en.md) · [实测与限制](docs/field-notes.md) · [参与换电保留研究](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
 
-这是 [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 的独立配套扩展，由 [yupia1337-crypto](https://github.com/yupia1337-crypto) 维护。加载器调用原项目的机型检查和地址转换接口，以及 [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的相机通信接口。背盘调节、AUTO 保护、单独撤回和测试由本项目提供。无需先加载其他解锁功能。
+## 下载后双击构建 · 0.06.00
 
-> **兼容范围**　Windows，初代 DSC-RX1，固件 1.00，产品代码 `0080812110`。其他版本会中止。原型在一台初代 RX1 上完成了部分实拍操作，公开版 0.05.01 已通过离线测试，尚待独立真机复验。
+1. 在 Windows 10/11 x64 上[下载源码](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)，右键选择“全部解压”，打开含有 `Build.cmd` 的文件夹。
+2. **双击 `Build.cmd`**。首次联网自动准备 Python 和依赖，运行测试，再生成便携版。构建时无需连接相机或提供固件。
+3. 看到“构建成功”后，双击 **`dist\RX1\RX1.exe`**，输入 **1** 回车。看到 `400 → 500`、`500 → 640` 和 `AUTO → AUTO`，模拟就跑通了。
+
+要换一台电脑使用，复制 `dist\sony-rx1-extras-0.06.00-win-x64.zip` 并完整解压。想改代码，从[ISO 步进练习和工具清单](docs/build.md)开始。
+
+> **兼容范围**　Windows，初代 DSC-RX1，固件 1.00，产品代码 `0080812110`。其他版本会中止。原型在一台初代 RX1 上完成了部分实拍操作，便携版 0.06.00 已通过离线测试，尚待独立真机复验。
 >
 > **临时生效**　加载时仅修改运行内存。换电后需重新加载。操作会切换 USB 工作模式，请使用充足电量和可靠的数据线，关闭占用相机的软件，等待相机恢复大容量存储再拔线。请勿混用其他修改背盘或 ISO 菜单的工具。
 
-## 先看模拟效果
-
-有 Python 3.10+ 即可，在解压后的项目根目录运行。此命令不会访问 USB。
-
-```powershell
-python -B wheel/demo.py
-```
-
-模拟器依次显示 `Original → Active → Original`，并演示 `400 → 500`、`500 → 640` 和 `AUTO → AUTO`。
-
 ## 在相机上使用
 
-### 1. 准备电脑
+### 1. 检查电脑
 
-[下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)，解压到本地 NTFS 目录。安装 Python 3.10+ 和 Git。需要与[上游工具](https://github.com/huchenz1/sony-rx1-ram-unlock/blob/main/README_zh.md)兼容的 libusb 环境。安装脚本在本目录创建独立 Python 环境并下载两个公开依赖，不更改 USB 驱动或相机。
-
-```powershell
-powershell -NoProfile -File .\setup.ps1
-```
+打开 `RX1.exe` 选 **2**，确认能找到 libusb。需要准备驱动时看[构建教程](docs/build.md)。每次打开程序选择一项，涉及相机的操作会提示输入 `YES` 确认。
 
 ### 2. 查看状态并加载
 
-将相机 USB 连接设为「大容量存储」，只连接一台 RX1。先执行以下命令。
+将 USB 连接设为“大容量存储”，只连接一台 RX1。选 **3** 查看状态。
 
-```powershell
-.\.venv\Scripts\python.exe rx1.py status
-```
-
-| 输出 | 下一步 |
+| 状态 | 下一步 |
 | --- | --- |
-| `Original` | 可以执行下方的加载命令 |
-| `Active` | 已有映射，跳过加载 |
+| `Original` | 再次打开工具，选 **4** 启用背盘 ISO |
+| `Active` | 已启用，直接试拍 |
 | `Incomplete` | 保留恢复记录，按第 4 步撤回 |
 | 机型、固件或布局检查失败 | 停止操作，记录报错并隐去个人信息 |
 
-仅在 `Original` 状态下执行一次。
-
-```powershell
-.\.venv\Scripts\python.exe rx1.py apply
-```
-
-确认出现 `Active` 和 `Camera returned to USB mass storage.`。等读写灯熄灭，安全弹出并拔线。
+看到 `Active` 和 `Camera returned to USB mass storage.` 后，等读写灯熄灭，再安全弹出并拔线。
 
 ### 3. 试拍
 
@@ -62,11 +44,7 @@ powershell -NoProfile -File .\setup.ps1
 
 ### 4. 单独撤回
 
-在同一台电脑、同一 Windows 用户下重新连接同一台相机，执行以下命令。
-
-```powershell
-.\.venv\Scripts\python.exe rx1.py restore
-```
+在同一台电脑、同一 Windows 用户下重新连接同一台相机，选 **5**。完成后选 **3**，确认状态回到 `Original`。
 
 撤回只恢复本项目的背盘映射和 ISO 顺序，保留当前 ISO 值与配色。请保管 `%LOCALAPPDATA%\sony-rx1-extras\pending.json`，无需上传它。连接中断时先查状态。若记录丢失或配置不匹配，请勿伪造记录，先查看[恢复说明](docs/field-notes.md)。
 
@@ -79,3 +57,7 @@ powershell -NoProfile -File .\setup.ps1
 - [安卓 OTG 属性检查](android/) · 手机只读查询，独立使用。
 - [色彩实验](color/) · YUPIA CLUB FLASH 桌面 LUT、阳桃配方和留红试验记录。
 - [开发与验证](CONTRIBUTING.md) · 本地测试命令、项目分工和提交建议。
+
+## 致谢
+
+这是 [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 的独立配套扩展，由 [yupia1337-crypto](https://github.com/yupia1337-crypto) 维护。加载器调用原项目的机型检查和地址转换接口，以及 [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的相机通信接口。背盘调节、AUTO 保护、单独撤回和测试由本项目提供。无需先加载其他解锁功能。

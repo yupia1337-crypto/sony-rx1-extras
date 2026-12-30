@@ -9,6 +9,7 @@
 | 0.04.00 prototype | In manual mode, the owner saw ISO 500 → 640 → 500 without a menu opening. The trial was then undone. | Physical direction and an event log for each click. |
 | 0.05.00 prototype | On one camera, fixed ISO worked in P/A/S/M. AUTO held in A mode. The top dial still set shutter speed in M. One reconnection confirmed all 15 regions. | Memory positions 1/2/3, multi-frame modes, recording, endpoints and a complete EXIF comparison. |
 | 0.05.01 public loader | Simulated status, loading, readback, interrupted transfers and recovery passed. Public dependencies imported successfully. | End-to-end verification of the public loader on a camera. |
+| 0.06.00 portable build | Windows build, 30 offline tests, packaged demo and import checks passed. | Loading, shooting and restoring on hardware with this build. |
 
 One ordinary restart retained the mapping. A later check found the original settings again. The exact reset point is unknown. The owner confirmed that removing and reinserting the battery cleared the shortcut.
 

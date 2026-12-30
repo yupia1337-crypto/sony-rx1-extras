@@ -16,6 +16,10 @@ On one RX1, version 0.04.04 saw five property codes. Of 27 standard properties c
 
 ## Build & test
 
+[中文工具和环境配置](../docs/build.md) · [English SDK setup](../docs/build.en.md)
+
+在源码根目录运行 `.\tools\build-extras.ps1 -Target android`，生成并测试安卓 APK。单独使用下方脚本时，先进入 `android` 目录。
+
 Open this folder in Android Studio with JDK 17 and Android SDK 34. Minimum Android API 23. For the Windows scripts use JDK 17 on PATH, Android SDK platform 34, Build Tools 34.0.0, latest command-line tools and an existing standard Android debug keystore. Set `ANDROID_HOME` if your SDK is outside `%USERPROFILE%\android-sdk`.
 
 ```powershell

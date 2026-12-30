@@ -2,6 +2,12 @@
 
 The main open question is [keeping rear-wheel ISO across battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). A reproducible observation or a failing simulator test is useful. Please separate actual hardware results from simulations, and keep personal and device data out of contributions.
 
+## Build from a source ZIP · 从源码 ZIP 构建
+
+[中文工具清单和第一个练习](docs/build.md) · [English tools and first exercise](docs/build.en.md)
+
+Double-click `Build.cmd` for the portable Windows app. Run `.\Build.cmd --ci` for unattended builds. Optional Android and ARM builds use `.\Build.cmd --all` with the SDKs described in the guides.
+
 ## Checks without a camera
 
 Run from the project root with Python 3.10 or later.
@@ -12,11 +18,11 @@ python -B -m unittest discover -s color
 python -B wheel/demo.py
 ```
 
-After [setup](README.en.md), run `.\.venv\Scripts\python.exe rx1.py check` to verify dependency imports. No camera session is opened. The setup script uses fresh default branches on first install and reuses existing folders thereafter. Upstream changes may alter compatibility.
+After the optional [Python developer setup](docs/build.en.md), run `.\.venv\Scripts\python.exe rx1.py check` to verify dependency imports. No camera session is opened. The setup script uses fresh default branches on first install and reuses existing folders thereafter. Upstream changes may alter compatibility.
 
 - [rx1.py](rx1.py) handles the public Windows commands, model check and USB lifecycle.
 - [wheel/rx1_all_modes.py](wheel/rx1_all_modes.py) owns the menu ordering, recovery journal and readbacks. [rx1_wheel.py](wheel/rx1_wheel.py) contains the shared wheel checks and the earlier test model. [iso_step.py](wheel/iso_step.py) is a separate numerical reference.
-- [wheel/native](wheel/native/) contains **earlier offline C prototypes**. They target 32-bit ARM and are separate from the public Python loader. Check individual files with Clang, for example `clang --target=arm-none-eabi -march=armv6 -mthumb -mfloat-abi=soft -std=c11 -ffreestanding -Wall -Wextra -Werror -fsyntax-only wheel/native/rx1_iso.c`.
+- [wheel/native](https://github.com/yupia1337-crypto/sony-rx1-extras/tree/main/wheel/native) contains **earlier offline C prototypes**. They target 32-bit ARM and are separate from the public Python loader. Check individual files with Clang, for example `clang --target=arm-none-eabi -march=armv6 -mthumb -mfloat-abi=soft -std=c11 -ffreestanding -Wall -Wextra -Werror -fsyntax-only wheel/native/rx1_iso.c`.
 - [Android](android/) and [color](color/) are independent of wheel loading. Keep pull requests scoped to one component.
 
 Include your test environment, results and rollback steps. Try hardware-related changes with synthetic data first. Leave device dumps, vendor binaries, personal logs and keys out of submissions. This project uses the [MIT license](LICENSE). Both dependencies retain their own licenses.

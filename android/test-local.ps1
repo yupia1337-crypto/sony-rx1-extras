@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $jdk = (Get-Command javac.exe -All | Where-Object { $_.Source -match 'jdk-?17' } | Select-Object -First 1).Source
+    if (-not $jdk) { $jdk = (Get-Command javac.exe).Source }
     $bin = Split-Path $jdk -Parent
     $env:JAVA_HOME=Split-Path $bin -Parent
     $out = Join-Path 'build' ('tests-' + (Get-Date -Format yyyyMMdd-HHmmss-fff))

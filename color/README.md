@@ -30,9 +30,9 @@ Use these JSON profiles for offline inspection only. Keep them off the camera ca
 
 ## Offline adapter · 离线适配器
 
-After setup, run the following command from the project root to build a Creative Style Portrait profile object without connecting a camera. SCN Portrait uses a different format.
+After the optional `setup.ps1` developer setup, run the following command from the project root to build a Creative Style Portrait profile object without connecting a camera. SCN Portrait uses a different format.
 
-安装项目依赖后，在项目根目录使用以下命令构造上游普通肖像配方对象。此示例不连接相机。
+运行 `setup.ps1` 准备开发环境后，在项目根目录使用以下命令构造上游普通肖像配方对象。此示例不连接相机。
 
 ```powershell
 .\.venv\Scripts\python.exe -B -c "import rx1; from color import pasm_profile as p; _,_,u=rx1.dependencies(); print(p.make_spec(u.COLOR_SLOTS['portrait'],u.ColorPresetSpec).key)"
