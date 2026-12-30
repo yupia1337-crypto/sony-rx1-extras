@@ -4,7 +4,13 @@
 
 [English](README.en.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) · [中文构建教程](docs/build.md) · [Build guide](docs/build.en.md) · [实测与限制](docs/field-notes.md) · [参与换电保留研究](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [MIT](LICENSE)
 
-## 下载后双击构建 · 0.06.00
+## 直接使用 Windows 便携版
+
+**[下载 Windows x64 便携版 0.06.00（12.4 MiB）](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v0.06.00/sony-rx1-extras-0.06.00-win-x64.zip)** · [最新发布](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/latest)
+
+右键选择“全部解压”，打开 `RX1\RX1.exe`，选 **1** 试用模拟器。便携版已包含 Python，保留整个文件夹即可。连接相机前先选 **2** 检查 libusb，再看[相机操作步骤](docs/build.md)。
+
+## 从源码构建 · 0.06.00
 
 1. 在 Windows 10/11 x64 上[下载源码](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)，右键选择“全部解压”，打开含有 `Build.cmd` 的文件夹。
 2. **双击 `Build.cmd`**。首次联网自动准备 Python 和依赖，运行测试，再生成便携版。构建时无需连接相机或提供固件。

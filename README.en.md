@@ -10,7 +10,13 @@ This independent companion to [huchenz1/sony-rx1-ram-unlock](https://github.com/
 
 **Target:** Windows, original DSC-RX1, firmware 1.00, product code `0080812110` only. The original 0.05.00 prototype was tried on one body. The portable 0.06.00 build has simulator coverage and awaits hardware confirmation. Changes are volatile. Removing the battery clears the feature.
 
-## Build on Windows · 0.06.00
+## Download the Windows app
+
+**[Download the portable Windows x64 app · 0.06.00 (12.4 MiB)](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v0.06.00/sony-rx1-extras-0.06.00-win-x64.zip)** · [Latest release](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/latest)
+
+Choose **Extract All**, open `RX1\RX1.exe` and select **1** for the offline demo. Python is included. Keep the folder together. Before connecting a camera, select **2** to check libusb and follow the [camera guide](#check-the-camera).
+
+## Build from source on Windows · 0.06.00
 
 1. [Download the source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) on Windows 10/11 x64. Choose **Extract All**.
 2. Open the extracted folder and double-click **`Build.cmd`**. The first build downloads Python and the dependencies, runs tests and creates a portable app. You can build without a camera or firmware file.
