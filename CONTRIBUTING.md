@@ -1,0 +1,22 @@
+# Contributing · 参与开发
+
+The main open question is [keeping rear-wheel ISO across battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). A reproducible observation or a failing simulator test is useful. Please separate actual hardware results from simulations, and keep personal and device data out of contributions.
+
+## Checks without a camera
+
+Run from the project root with Python 3.10 or later.
+
+```console
+python -B -m unittest discover -s wheel
+python -B -m unittest discover -s color
+python -B wheel/demo.py
+```
+
+After [setup](README.en.md), run `.\.venv\Scripts\python.exe rx1.py check` to verify dependency imports. No camera session is opened. The setup script uses fresh default branches on first install and reuses existing folders thereafter. Upstream changes may alter compatibility.
+
+- [rx1.py](rx1.py) handles the public Windows commands, model check and USB lifecycle.
+- [wheel/rx1_all_modes.py](wheel/rx1_all_modes.py) owns the menu ordering, recovery journal and readbacks. [rx1_wheel.py](wheel/rx1_wheel.py) contains the shared wheel checks and the earlier test model. [iso_step.py](wheel/iso_step.py) is a separate numerical reference.
+- [wheel/native](wheel/native/) contains **earlier offline C prototypes**. They target 32-bit ARM and are separate from the public Python loader. Check individual files with Clang, for example `clang --target=arm-none-eabi -march=armv6 -mthumb -mfloat-abi=soft -std=c11 -ffreestanding -Wall -Wextra -Werror -fsyntax-only wheel/native/rx1_iso.c`.
+- [Android](android/) and [color](color/) are independent of wheel loading. Keep pull requests scoped to one component.
+
+请在变更说明里写明测试环境、实际结果和撤回方式。涉及硬件的修改请先用合成数据复现。不要提交设备转储、个人日志、厂商组件或密钥。项目采用 [MIT](LICENSE) 许可。两个上游项目独立维护，各自的许可见 [sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock/blob/main/LICENSE) 和 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE/blob/master/LICENSE.txt)。

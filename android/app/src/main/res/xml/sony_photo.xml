@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only offer a chooser for Sony's standard still-image interface.
+         Selection alone does not start an inspection. The reply must identify DSC-RX1. -->
+    <usb-device vendor-id="1356" class="6" subclass="1" protocol="1" />
+</resources>

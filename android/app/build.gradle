@@ -1,0 +1,16 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'local.rx1.photoinfo'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'local.rx1.photoinfo'
+        minSdk 23
+        targetSdk 34
+        versionCode 404
+        versionName '0.04.04'
+    }
+    buildFeatures {
+        buildConfig = false
+    }
+}
