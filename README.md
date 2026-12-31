@@ -2,6 +2,8 @@
 
 [English](README.en.md)  ·  **[下载 Windows 便携版 1.00.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip)**  ·  [全部版本](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
 
+[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
+
 取景时直接转动机背的 **DISP 圆盘** 调整 ISO。固定 ISO 每格约 1/3 档，AUTO 保持自动，M 档右上旋钮照常调快门。
 
 | 我想做什么 | 从这里开始 |

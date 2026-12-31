@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [功能映射](mapping.md) · [实验记录](experiments.md) · [待解决问题与报告模板](questions.md) · [项目首页](../../README.md)
 
+[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](unpack.md) · 源码内含 `Unpack.cmd`
+
 **当前目标是换电后保留背盘直调和 AUTO 保护。** 一台 DSC-RX1 上，0.05.00 原型在 P/A/S/M 能双向调固定 ISO，A 档 AUTO 转一格仍为 AUTO。机主报告换电后直调消失。只保留背盘映射会在离线回放中把 AUTO 调到 ISO 50。接手时先复查下面两个条件。
 
 | 要回答的问题 | 已有证据 | 接着做 |

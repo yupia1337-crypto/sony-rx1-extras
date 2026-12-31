@@ -2,6 +2,8 @@
 
 [中文](build.md) · [Camera user guide](use.en.md) · [Download source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
+[Extract 17 research files from a filesystem folder, ZIP or TAR](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+
 ## Run it first
 
 1. On Windows 10/11 x64, extract the source ZIP to a local folder such as `C:\RX1`. Open the folder containing `Build.cmd` in [VS Code](https://code.visualstudio.com/).

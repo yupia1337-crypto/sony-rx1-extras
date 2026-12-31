@@ -2,6 +2,8 @@
 
 [中文](README.md)  ·  **[Download the Windows portable app 1.00.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip)**  ·  [All releases](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
 
+[Extract 17 research files from a filesystem folder, ZIP or TAR](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+
 Turn the **rear DISP wheel** to change ISO while shooting. Each click moves about a third of a stop at fixed ISO. AUTO stays on AUTO. In M mode the top dial still sets shutter speed.
 
 | What would you like to do? | Start here |

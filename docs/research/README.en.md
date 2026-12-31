@@ -2,6 +2,8 @@
 
 [中文](README.md) · [Function map](mapping.en.md) · [Experiments](experiments.en.md) · [Open questions and report template](questions.en.md) · [Home](../../README.en.md)
 
+[Extract 17 research files from a filesystem folder, ZIP or TAR](unpack.en.md) · Source download includes `Unpack.cmd`
+
 **The goal is to keep both rear-wheel ISO and AUTO protection after a battery swap.** On one DSC-RX1, prototype 0.05.00 changed fixed ISO in both directions in P/A/S/M. AUTO held after a single click in A. The owner reported losing the shortcut after removing the battery. In offline replay, restoring the wheel assignment alone made AUTO jump to ISO 50. Start by checking both behaviors.
 
 | Question | Evidence | Next step |

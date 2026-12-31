@@ -1,4 +1,7 @@
 __pycache__/
+/research-output/
+/firmware-input/
+*.so
 /deps/
 /dist/
 /.venv/

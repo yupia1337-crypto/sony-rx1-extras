@@ -2,6 +2,8 @@
 
 [English](build.en.md) · [只想拍照？打开使用教程](use.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
+[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
+
 ## 先跑起来
 
 1. Windows 10/11 x64 上将源码 ZIP 全部解压到本地目录，例如 `C:\RX1`。用 [VS Code](https://code.visualstudio.com/) 打开包含 `Build.cmd` 的文件夹。
