@@ -2,7 +2,7 @@
 
 [English](build.en.md) · [只想拍照？打开使用教程](use.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
+[从目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
 
 ## 先跑起来
 
@@ -28,6 +28,7 @@
 | ISO 数值和边界 | `wheel/iso_step.py` 的 `target_iso` | `wheel/test_iso_step.py` |
 | 真机背盘和 AUTO 保护 | `wheel/rx1_all_modes.py` 的 `ORDER`、`run` | 从 `wheel/test_all_modes.py` 的 `test_order` 开始 |
 | 断线恢复、换电重载 | `checkpoint`、`restore`、`archive_reset` | `test_disconnect_and_second_interruption`、`test_reapply_after_camera_reset` |
+| 研究文件提取、应用分区读取 | `tools/unpack.py` 的 `collect`、`NAMES`、`PURPOSE` · `tools/rx1_image.py` | `python -B tools/test_unpack.py` |
 | 安卓应用或配色 | [Android Studio 工程](../android/) · [配方和 LUT](../color/) | 见下方可选构建和配色测试 |
 
 ## 第一个改动：改按钮文字并看到成品
@@ -70,6 +71,17 @@ $py = '.\build\python-3.13.12\python.exe'
 ```
 
 使用 `RX1-cli.exe check` 和 `RX1-cli.exe demo` 可做命令行检查。命令行的 `status`、`apply` 和 `restore` 会直接执行相机操作。日常使用推荐双击 `RX1.exe`，按图形界面的确认提示操作。
+
+## 离线解包与文件提取
+
+`Unpack.cmd` 调用 `tools/unpack.py`，按内容识别目录、ZIP/TAR、TPZL 应用分区备份和 ext2 镜像。TPZL 解码与 ext2 只读扫描在 `tools/rx1_image.py`，只依赖 Python 标准库，源码 ZIP 不含 `deps/` 也能运行。提取规则集中在 `tools/unpack.py` 的 `NAMES`、`PURPOSE` 和 `collect`，结果和清单写入 `research-output/rx1-…/`。
+
+```powershell
+python -B -X utf8 tools\unpack.py "D:\RX1\nflasha8"
+python -B tools\test_unpack.py
+```
+
+增加研究文件时，在 `NAMES` 和 `PURPOSE` 中登记，再在 `tools/test_unpack.py` 补一份合成样本。修改 TPZL 或 ext2 读取时，同时覆盖正常提取、缺失、重名、损坏输入和全新源码目录独立运行。输入格式、报告字段和后续研究线索见[解包教程](research/unpack.md)；上游实现来源和许可说明见 `tools/rx1_image.py` 文件头。
 
 ## 换电保留研究
 

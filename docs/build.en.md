@@ -2,7 +2,7 @@
 
 [中文](build.md) · [Camera user guide](use.en.md) · [Download source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-[Extract 17 research files from a filesystem folder, ZIP or TAR](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
 
 ## Run it first
 
@@ -28,6 +28,7 @@ Look for `Original → Active → Original`. The window illustrates ISO steps. T
 | ISO steps and limits | `target_iso` in `wheel/iso_step.py` | `wheel/test_iso_step.py` |
 | Live wheel mapping and AUTO guard | `ORDER` and `run` in `wheel/rx1_all_modes.py` | Start with `test_order` in `wheel/test_all_modes.py` |
 | Interrupted changes and battery swaps | `checkpoint`, `restore`, `archive_reset` | `test_disconnect_and_second_interruption`, `test_reapply_after_camera_reset` |
+| Research file extraction or application partition reading | `collect`, `NAMES` and `PURPOSE` in `tools/unpack.py` · `tools/rx1_image.py` | `python -B tools/test_unpack.py` |
 | Android app or color profiles | [Android Studio project](../android/) · [Color and LUTs](../color/) | Optional builds and color tests below |
 
 ## First change: rename a button
@@ -70,6 +71,17 @@ After editing the source, run the relevant tests in the same PowerShell window a
 ```
 
 Use `RX1-cli.exe check` and `RX1-cli.exe demo` for command-line checks. CLI actions `status`, `apply` and `restore` operate on the camera immediately. Use the graphical RX1.exe for confirmation prompts.
+
+## Offline unpacking and file extraction
+
+`Unpack.cmd` calls `tools/unpack.py`, which detects folders, ZIP/TAR archives, TPZL application partition backups and ext2 images by content. TPZL decoding and read-only ext2 scanning live in `tools/rx1_image.py`, use only the Python standard library and run from a source ZIP without `deps/`. Extraction rules are in `NAMES`, `PURPOSE` and `collect` in `tools/unpack.py`; results and the manifest go to `research-output/rx1-…/`.
+
+```powershell
+python -B -X utf8 tools\unpack.py "D:\RX1\nflasha8"
+python -B tools\test_unpack.py
+```
+
+To add a research file, register it in `NAMES` and `PURPOSE`, then add a synthetic fixture in `tools/test_unpack.py`. When changing TPZL or ext2 reading, cover normal extraction, missing files, duplicate names, damaged inputs and a standalone run from a fresh source folder. See the [unpack guide](research/unpack.en.md) for input formats, report fields and next research leads; attribution and license notes are in the `tools/rx1_image.py` header.
 
 ## Battery-swap research
 

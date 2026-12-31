@@ -2,7 +2,7 @@
 
 [English](README.en.md)  ·  **[下载 Windows 便携版 1.00.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip)**  ·  [全部版本](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
 
-[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
+[从目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
 
 取景时直接转动机背的 **DISP 圆盘** 调整 ISO。固定 ISO 每格约 1/3 档，AUTO 保持自动，M 档右上旋钮照常调快门。
 
@@ -10,6 +10,7 @@
 | --- | --- |
 | 在相机上使用 | [图文教程 · 连接、启用、试拍和恢复](docs/use.md) |
 | 修改功能 | [开发教程 · 一键构建、源码地图和第一个改动](docs/build.md) |
+| 提取研究文件 | [解包教程 · 把自己的目录、归档、TPZL 分区备份或 ext2 镜像拖到 Unpack.cmd](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) |
 | 接着做逆向研究 | [五分钟离线复查](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md) · [功能映射](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.md) · [实验记录](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.md) |
 | 研究换电后保留设置 | [实测记录](docs/field-notes.md) · [待解决问题与报告模板](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.md) · [参与讨论](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
 

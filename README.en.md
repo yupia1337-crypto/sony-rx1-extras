@@ -2,7 +2,7 @@
 
 [中文](README.md)  ·  **[Download the Windows portable app 1.00.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip)**  ·  [All releases](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
 
-[Extract 17 research files from a filesystem folder, ZIP or TAR](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
 
 Turn the **rear DISP wheel** to change ISO while shooting. Each click moves about a third of a stop at fixed ISO. AUTO stays on AUTO. In M mode the top dial still sets shutter speed.
 
@@ -10,6 +10,7 @@ Turn the **rear DISP wheel** to change ISO while shooting. Each click moves abou
 | --- | --- |
 | Use the wheel on your camera | [Illustrated setup, shooting and recovery guide](docs/use.en.md) |
 | Change the app | [Build from source, find the code and make your first change](docs/build.en.md) |
+| Extract research files | [Unpack guide · drop your folder, archive, TPZL partition backup or ext2 image onto Unpack.cmd](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) |
 | Continue reverse engineering | [Five-minute offline check](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Function map](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.en.md) · [Experiments](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.en.md) |
 | Keep the shortcut after a battery swap | [Field notes](docs/field-notes.en.md) · [Open questions and report template](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md) · [Join the discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
 

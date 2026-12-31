@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [功能映射](mapping.md) · [实验记录](experiments.md) · [待解决问题与报告模板](questions.md) · [项目首页](../../README.md)
 
-[从文件系统目录、ZIP 或 TAR 一键提取 17 个研究文件](unpack.md) · 源码内含 `Unpack.cmd`
+[从目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像一键提取 17 个研究文件](unpack.md) · 源码内含 `Unpack.cmd`
 
 **当前目标是换电后保留背盘直调和 AUTO 保护。** 一台 DSC-RX1 上，0.05.00 原型在 P/A/S/M 能双向调固定 ISO，A 档 AUTO 转一格仍为 AUTO。机主报告换电后直调消失。只保留背盘映射会在离线回放中把 AUTO 调到 ISO 50。接手时先复查下面两个条件。
 
@@ -43,6 +43,6 @@ python -B -c "from wheel.rx1_all_modes import ORDER as o, IDS; print(len(o), len
 
 ## 源码入口
 
-从 [原项目 sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 和 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 了解基础工具。本项目的 [rx1.py](../../rx1.py) 负责相机连接与机型检查，[rx1_wheel.py](../../wheel/rx1_wheel.py) 定义输入对，[rx1_all_modes.py](../../wheel/rx1_all_modes.py) 负责顺序和恢复。[数值参考](../../wheel/iso_step.py)和[早期 C 原型](../../wheel/native/)分别用于计算和离线研究。
+从 [原项目 sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 和 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 了解基础工具。本项目的 [rx1.py](../../rx1.py) 负责相机连接与机型检查，[rx1_wheel.py](../../wheel/rx1_wheel.py) 定义输入对，[rx1_all_modes.py](../../wheel/rx1_all_modes.py) 负责顺序和恢复。[数值参考](../../wheel/iso_step.py)和[早期 C 原型](../../wheel/native/)分别用于计算和离线研究。[tools/unpack.py](../../tools/unpack.py) 和 [tools/rx1_image.py](../../tools/rx1_image.py) 负责离线解包和文件提取，[解包教程](unpack.md) 列出输入格式、报告字段和后续入口。
 
 有新观察时，复制[报告模板](questions.md#report)。换电结果集中到 [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1)。

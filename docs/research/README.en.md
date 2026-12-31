@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Function map](mapping.en.md) · [Experiments](experiments.en.md) · [Open questions and report template](questions.en.md) · [Home](../../README.en.md)
 
-[Extract 17 research files from a filesystem folder, ZIP or TAR](unpack.en.md) · Source download includes `Unpack.cmd`
+[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](unpack.en.md) · Source download includes `Unpack.cmd`
 
 **The goal is to keep both rear-wheel ISO and AUTO protection after a battery swap.** On one DSC-RX1, prototype 0.05.00 changed fixed ISO in both directions in P/A/S/M. AUTO held after a single click in A. The owner reported losing the shortcut after removing the battery. In offline replay, restoring the wheel assignment alone made AUTO jump to ISO 50. Start by checking both behaviors.
 
@@ -43,6 +43,6 @@ python -B -c "from wheel.rx1_all_modes import ORDER as o, IDS; print(len(o), len
 
 ## Where to read the code
 
-The [upstream project](https://github.com/huchenz1/sony-rx1-ram-unlock) and [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) provide background on the tools. In this project, [rx1.py](../../rx1.py) handles the camera connection and model check, [rx1_wheel.py](../../wheel/rx1_wheel.py) defines input pairs and [rx1_all_modes.py](../../wheel/rx1_all_modes.py) manages ordering and recovery. The [numerical reference](../../wheel/iso_step.py) and [early C prototypes](../../wheel/native/) support separate offline work.
+The [upstream project](https://github.com/huchenz1/sony-rx1-ram-unlock) and [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) provide background on the tools. In this project, [rx1.py](../../rx1.py) handles the camera connection and model check, [rx1_wheel.py](../../wheel/rx1_wheel.py) defines input pairs and [rx1_all_modes.py](../../wheel/rx1_all_modes.py) manages ordering and recovery. The [numerical reference](../../wheel/iso_step.py) and [early C prototypes](../../wheel/native/) support separate offline work. [tools/unpack.py](../../tools/unpack.py) and [tools/rx1_image.py](../../tools/rx1_image.py) handle offline unpacking and file extraction; the [unpack guide](unpack.en.md) lists input formats, report fields and next steps.
 
 Copy the [report template](questions.en.md#report) for new observations. Battery-swap results go in [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1).
