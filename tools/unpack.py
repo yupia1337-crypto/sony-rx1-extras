@@ -8,13 +8,15 @@ import tempfile
 import zipfile
 import stat
 
-try:
+if __package__:
+    from .rx1_image import Ext2Image, decode_tpzl
+else:
+    # Embedded Python starts with an isolated search path.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from rx1_image import Ext2Image, decode_tpzl
-except ModuleNotFoundError:  # imported as tools.unpack from the repository root
-    from tools.rx1_image import Ext2Image, decode_tpzl
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.02.00"
+VERSION = "0.02.01"
 NAMES = (
     "libObj.so", "key_config.bin", "libMWF.so", "libSysDef.so",
     "libBizFw.so", "libInfraCameraProfile.so", "libbackup.so",
@@ -119,7 +121,7 @@ def _looks_like_ext2_superblock(prefix: bytes) -> bool:
     )
 
 
-def collect(source, destination):
+def collect(source, destination, progress=None):
     """Read only named regular files. Never use archive or image paths as output paths."""
     data = {}
     problems = {}
@@ -159,6 +161,8 @@ def collect(source, destination):
         origins[name] = display
 
     def scan_ext2(image):
+        if progress:
+            progress("scan")
         for path, size, inode in image.iter_regular_files():
             if path.rsplit("/", 1)[-1] in NAMES:
                 take(path, size, lambda inode=inode: io.BytesIO(image.read_file(inode)))
@@ -172,7 +176,7 @@ def collect(source, destination):
         prefix = _read_prefix(source)
         if prefix[:4] == b"TPZL":
             kind = "tpzl"
-            image = Ext2Image(decode_tpzl(source.read_bytes()))
+            image = Ext2Image(decode_tpzl(source.read_bytes(), progress))
             scan_ext2(image)
         elif (
             (len(prefix) >= 0x43A and prefix[0x438:0x43A] == b"\x53\xef")

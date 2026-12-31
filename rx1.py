@@ -47,15 +47,15 @@ def single_instance(folder):
             msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def dependencies():
+def dependencies(root=ROOT):
     # Let a local libusb runtime work without editing the system PATH.
-    lib = ROOT / "runtime" / "libusb-1.0.dll"
+    lib = root / "runtime" / "libusb-1.0.dll"
     if sys.platform == "win32" and lib.is_file():
         from usb.backend import libusb1
         libusb1.get_backend(find_library=lambda _: str(lib))
     for name, entry in (("Sony-PMCA-RE", "pmca/usb/sony.py"),
                         ("sony-rx1-ram-unlock", "rx1_ram_unlock.py")):
-        folder = ROOT / "deps" / name
+        folder = root / "deps" / name
         if not (folder / entry).is_file():
             raise RuntimeError(f"Missing {name}. Follow README setup.")
         sys.path.insert(0, str(folder))
@@ -80,8 +80,12 @@ def wait_one(context, select, timeout=20):
         time.sleep(0.4)
 
 
+def camera_session(sony, usb, upstream):
+    return checked_session(sony, usb, upstream.check_rx1_0080812110)
+
+
 @contextmanager
-def camera(sony, usb, upstream):
+def checked_session(sony, usb, check_body):
     msc = usb.MscContext()
     service = usb.VendorSpecificContext()
     devices = list(msc.listDevices(0x054C))
@@ -90,7 +94,7 @@ def camera(sony, usb, upstream):
     iso.require(not any(sony.isSonySenserCamera(d) for d in service.listDevices(0x054C)),
                 "Another Sony camera is in service mode.")
     body = sony.SonyMscExtCmdDevice(msc.openDevice(devices[0]))
-    upstream.check_rx1_0080812110(body)
+    check_body(body)
     switch = sony.SonySenserAuthDevice(body.driver)
     switch.start()
     switch.authenticate()
@@ -100,12 +104,17 @@ def camera(sony, usb, upstream):
     session.start()
     try:
         session.authenticate()
-        cam = sony.SonySenserCamera(device)
-        yield cam, upstream.ArmPgdWalker(cam, upstream.PGD_0080812110, check_tables=True)
+        yield sony.SonySenserCamera(device)
     finally:
         session.stop()
         wait_one(msc, lambda d: d.idProduct == 0x052C)
         print("Camera returned to USB mass storage.")
+
+
+@contextmanager
+def camera(sony, usb, upstream):
+    with camera_session(sony, usb, upstream) as cam:
+        yield cam, upstream.ArmPgdWalker(cam, upstream.PGD_0080812110, check_tables=True)
 
 
 def execute(action, path, deps):

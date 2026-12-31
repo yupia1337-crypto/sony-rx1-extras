@@ -12,6 +12,12 @@ Double-click `Build.cmd` for the portable Windows app. Run `.\Build.cmd --ci` fo
 
 The desktop app starts in [Gui.cs](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/tools/Gui.cs). Its bilingual view and command bridge are in `tools/Window.cs` and `tools/desktop.py`. Use `RX1-cli.exe demo` in the portable folder to exercise the complete simulation. Both commands and screenshots are covered in the developer guides.
 
+## Backup & Extract · 备份与解包
+
+The desktop action starts in `tools/Archive.cs`. Match event fields with `tools/archive_ui.py`. Camera backup uses `tools/backup_rx1.py` and offline extraction goes directly to `tools/unpack.py`. Run `.\Build.cmd --ci` to include the bundled PMCA transfer test. The [field notes](docs/field-notes.en.md) separate the live script run from the desktop test.
+
+从 `tools/Archive.cs` 的按钮进入，事件字段对应 `tools/archive_ui.py`。相机备份使用 `tools/backup_rx1.py`，离线输入直接交给 `tools/unpack.py`。运行 `.\Build.cmd --ci` 可在打包环境验证连续传输。见[实机与软件验证](docs/field-notes.md)。
+
 ## Checks without a camera
 
 Run from the project root with Python 3.10 or later.
@@ -19,7 +25,7 @@ Run from the project root with Python 3.10 or later.
 ```console
 python -B -m unittest discover -s wheel
 python -B -m unittest discover -s color
-python -B tools/test_unpack.py
+python -B -m unittest discover -s tools
 python -B wheel/demo.py
 ```
 

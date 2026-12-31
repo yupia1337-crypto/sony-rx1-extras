@@ -2,7 +2,9 @@
 
 [English](README.en.md) · [功能映射](mapping.md) · [实验记录](experiments.md) · [待解决问题与报告模板](questions.md) · [项目首页](../../README.md)
 
-[从目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像一键提取 17 个研究文件](unpack.md) · 源码内含 `Unpack.cmd`
+[备份与解包 · 实机 16/17 及文件用途](unpack.md)
+
+实机备份脚本在产品代码 `0080812147`、固件 1.00 的初代 RX1 上读回 95 MiB。1.01.00 桌面程序离线打开同一份镜像，提取到全部 16 个共享库。`key_config.bin` 在该分区中未找到。
 
 **当前目标是换电后保留背盘直调和 AUTO 保护。** 一台 DSC-RX1 上，0.05.00 原型在 P/A/S/M 能双向调固定 ISO，A 档 AUTO 转一格仍为 AUTO。机主报告换电后直调消失。只保留背盘映射会在离线回放中把 AUTO 调到 ISO 50。接手时先复查下面两个条件。
 

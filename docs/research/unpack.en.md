@@ -2,18 +2,28 @@
 
 [中文](unpack.md) · [Research handbook](README.en.md) · [Function map](mapping.en.md)
 
-**Drop your input onto `Unpack.cmd`.** The tool detects four input types by content, extracts the 17 research files for the original DSC-RX1 and writes a manifest to `research-output/rx1-…/report.json`. No image mounting or administrator rights are needed.
+In **Backup & Extract**, choose **Back up & extract** for a camera or **Open image** or **Open folder** for local inputs. Choose **Show results** for the current run. [Illustrated steps](../use.en.md)
+
+The backup script read 95 MiB from an original RX1 with product code `0080812147` and firmware 1.00. The 1.01.00 desktop workflow reopened that image offline and extracted all 16 libraries. The partition lacked `key_config.bin`. [Camera verification](../field-notes.en.md)
+
+The GUI writes to `%LOCALAPPDATA%\sony-rx1-extras\research-output`. Source scripts `BackupRX1.cmd` and `Unpack.cmd` write under `research-output` in the project.
 
 | Input | How to recognise it | Tested so far |
 | --- | --- | --- |
 | Filesystem folder | An extracted directory; target files can sit in any nested folder | Camera sample directory 17/17 |
 | ZIP or TAR | Plain archives; TAR supports gzip, bz2 and xz | Synthetic archives 17/17 |
-| TPZL application partition backup | Starts with ASCII `TPZL`. The Japan J1 `/dev/nflasha8` is 99,614,720 bytes (95 MiB) with 946 entries of 64 KiB each | Synthetic TPZL with raw and LZ77 chunks passes; a real J1 partition is pending |
+| Application backup | TPZL · `/dev/nflasha8` · 95 MiB · 946 entries | `0080812147` · 16/17 · missing `key_config.bin` |
 | Decoded ext2 image | Bytes `53 EF` at offset `0x438` (ext2 superblock magic) | Synthetic ext2 with nested folders, a 16,468,000-byte file and indirect blocks passes |
 
 Sony retail updaters, full NAND dumps and containers outside these four types are rejected with exit code 1 and a reason. The official open-source `linux-kernel.tar.gz` contains kernel source only and yields 0/17.
 
-## Windows steps
+## Windows app and scripts
+
+Open RX1.exe and choose Backup & Extract. Reserve 336 MiB on the system drive. For DSC-RX1 firmware 1.00 and code 0080812110 or 0080812147, select Mass Storage and connect the camera. Keep it connected while reading. Extraction follows automatically. Existing images can be opened offline.
+
+### Run from source
+
+For a camera backup, run `Build.cmd` and then double-click `BackupRX1.cmd`. For local files, follow these steps.
 
 1. [Download the project source](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip) and extract it. Find `Unpack.cmd` at the root. Use Python 3.10+ or double-click [Build.cmd](../build.en.md) once to prepare Python.
 2. Drop your folder, ZIP/TAR, TPZL partition backup or ext2 image onto **Unpack.cmd**. Alternatively, double-click it, paste the path and press Enter. Paths with spaces and Chinese characters work.
@@ -68,10 +78,9 @@ Exit codes: `0` means all 17 files were collected, `2` means some or all are mis
 
 ## What to check next in an application partition
 
-The Japan J1 application partition study gives two directly checkable leads:
+On the 0080812147 body, the application image contained 447 regular files. The key configuration comes from a settings service. Offline replay of the native reader with an earlier, separately collected `key_config.bin` reproduced 461 key records. Repeating the partition backup is unnecessary for that missing item.
 
-- The decoded application filesystem covered 18 directories and 470 entries and had no standalone `av-cam.bin`. That file is not part of the current 17 items; application-layer research can continue without it.
-- Searching the decoded image for the filename found one occurrence in `/bin/im.elf` at file offset `0x3430`: `/system/av-cam.bin`, with the complete string `fn=/system/av-cam.bin load=1 debug=1`. Record this loading path separately and use it to trace which physical partition holds `av-cam.bin`.
+The [J1 owner’s report](https://github.com/huchenz1/sony-rx1-ram-unlock/issues/1#issuecomment-8209117755) identifies an AV firmware path in `/bin/im.elf`. The 0080812147 image also contains a reference there, but no standalone `av-cam.bin`. The physical location remains open.
 
 After extracting your own backup, match the `source` field in the report to the files and continue with the [function map](mapping.en.md), [experiments](experiments.en.md) and [open questions](questions.en.md).
 
@@ -81,4 +90,4 @@ After extracting your own backup, match the `source` field in the report to the 
 - `tools/rx1_image.py`: standalone TPZL decoder and read-only ext2 scanner using only the Python standard library, so a fresh source ZIP works without `deps/`. The TPZL decoder and ext2 inode/indirect-block approach adapt `decode_tpzl_image`, `inflate_lz77_4k` and `ext2_locate_file` from [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) (MIT license). This repository adds bounds checks, explicit error types, a full directory walk and nested folder support.
 - `tools/test_unpack.py`: synthetic folder, ZIP, TAR, ext2 and TPZL tests plus a standalone run from a fresh source folder. Run `python -B tools/test_unpack.py` after changing input formats or extraction rules.
 
-Current results: camera sample directory 17/17, official kernel source archive 0/17, all synthetic ext2 and TPZL tests pass. A real J1 application partition backup has not been verified locally yet. Drop `/dev/nflasha8` onto `Unpack.cmd` when available and the report will list readable files and missing items separately.
+The earlier sample directory yielded 17/17 because it included a separately collected key configuration. The application partition alone yielded 16/17 and the official kernel source archive yielded 0/17.

@@ -31,12 +31,19 @@
     <TextBlock Text="RX1 Extras" FontSize="23" FontWeight="Bold" Margin="12,0,11,0" VerticalAlignment="Center"/>
     <TextBlock x:Name="Version" FontSize="13" Foreground="#68737E" VerticalAlignment="Center" Margin="0,4,0,0"/>
    </StackPanel>
+   <Border Background="#E4E8EC" CornerRadius="11" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal">
+     <Button x:Name="WheelTab" Width="122" Height="34" FontSize="14" BorderThickness="0"/>
+     <Button x:Name="ArchiveTab" Width="154" Height="34" FontSize="14" BorderThickness="0"/>
+    </StackPanel>
+   </Border>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
     <Button Name="Help" Height="34" Width="112" Background="Transparent" BorderThickness="0" FontSize="14"/>
     <Button Name="Lang" Height="34" Width="87" FontSize="14" Margin="8,0,0,0"/>
    </StackPanel>
   </Grid>
-  <Border Margin="34,76,34,0" Height="228" VerticalAlignment="Top" CornerRadius="17">
+  <Grid x:Name="WheelView" Margin="0,76,0,0">
+  <Border Margin="34,0,34,0" Height="228" VerticalAlignment="Top" CornerRadius="17">
    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8"><GradientStop Color="#1B2128" Offset="0"/><GradientStop Color="#292F37" Offset="0.55"/><GradientStop Color="#424953" Offset="1"/></LinearGradientBrush></Border.Background>
    <Grid>
     <StackPanel Margin="29,26,0,0" Width="398" HorizontalAlignment="Left">
@@ -87,7 +94,7 @@
     </Canvas>
    </Grid>
   </Border>
-  <Border Margin="34,321,34,0" Height="193" VerticalAlignment="Top" CornerRadius="15" Background="White" BorderBrush="#E1E4E8" BorderThickness="1">
+  <Border Margin="34,245,34,0" Height="193" VerticalAlignment="Top" CornerRadius="15" Background="White" BorderBrush="#E1E4E8" BorderThickness="1">
    <Grid Margin="24,18">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
      <Ellipse x:Name="Light" Width="10" Height="10" Margin="0,2,10,0"/>
@@ -100,6 +107,56 @@
    </Grid>
   </Border>
   <TextBlock x:Name="Foot" FontSize="13" Foreground="#596472" VerticalAlignment="Bottom" Margin="36,0,35,25"/>
+  </Grid>
+  <Grid x:Name="ArchiveView" Margin="34,76,34,22" Visibility="Collapsed">
+   <Grid.RowDefinitions><RowDefinition Height="186"/><RowDefinition Height="15"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <Border CornerRadius="17" Padding="26,20">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.7"><GradientStop Color="#1B2128" Offset="0"/><GradientStop Color="#303844" Offset="1"/></LinearGradientBrush></Border.Background>
+    <Grid>
+     <StackPanel Width="584" HorizontalAlignment="Left">
+      <TextBlock Text="DSC-RX1   /   1.00   /   0080812110  ·  0080812147" FontFamily="Consolas" Foreground="#C5CFDB" FontSize="14"/>
+      <TextBlock x:Name="ArchiveHeading" FontSize="29" FontWeight="Bold" Foreground="White" Margin="0,5,0,3"/>
+      <TextBlock x:Name="ArchiveIntro" TextWrapping="Wrap" FontSize="14" LineHeight="20" Height="47" Foreground="#E1E7EF"/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+      <Button x:Name="BackUp" Width="195" Height="40" Background="#FF8B47" BorderBrush="#FF8B47"/>
+      <Button x:Name="ImageFile" Width="154" Height="40" Margin="10,0" Background="#37414D" BorderBrush="#788493" Foreground="White"/>
+      <Button x:Name="InputFolder" Width="150" Height="40" Background="#37414D" BorderBrush="#788493" Foreground="White"/>
+     </StackPanel>
+     <Canvas Width="148" Height="132" HorizontalAlignment="Right" Margin="0,0,8,0">
+      <Ellipse Width="128" Height="128" Canvas.Left="12" Canvas.Top="2" Fill="#26303A" Stroke="#495567"/>
+      <Path Data="M27,88 L40,47 Q42,42 48,42 H105 Q111,42 113,47 L126,88" Fill="#44505F" Stroke="#8290A0" StrokeThickness="1.5"/>
+      <Rectangle RadiusX="7" RadiusY="7" Canvas.Left="26" Canvas.Top="80" Width="101" Height="27" Fill="#151C24" Stroke="#7F8EA1" StrokeThickness="1.5"/>
+      <Path Data="M40,94 H81" StrokeThickness="3" Stroke="#586779"/>
+      <Ellipse Width="6" Height="6" Canvas.Left="108" Canvas.Top="91" Fill="#FF904E"/>
+      <Path Data="M76,17 V63 M61,49 L76,64 L91,49" Stroke="#FF904E" StrokeThickness="6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     </Canvas>
+    </Grid>
+   </Border>
+   <Border Grid.Row="2" CornerRadius="15" Background="White" BorderThickness="1" BorderBrush="#E1E4E8" Padding="24,17">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="49"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Ellipse Width="10" Height="10" x:Name="JobLight" Margin="0,2,10,0"/>
+      <TextBlock x:Name="JobTitle" FontWeight="SemiBold" FontSize="19"/>
+     </StackPanel>
+     <Button x:Name="Results" Width="160" Height="34" FontSize="14" HorizontalAlignment="Right"/>
+     <TextBlock x:Name="JobHint" Grid.Row="1" FontSize="14" Foreground="#495360" TextWrapping="Wrap" LineHeight="21" Margin="0,6,0,0"/>
+     <Grid Grid.Row="2" x:Name="JobEmpty" Margin="0,10,0,0">
+      <Border Background="#F4F6F8" CornerRadius="10" Padding="20,14">
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="ProcessTitle" FontWeight="SemiBold" FontSize="16" Foreground="#263241"/>
+        <ProgressBar x:Name="JobBar" Margin="0,12,0,2" Height="7" Foreground="#E66F29" Background="#DDE2E7" BorderThickness="0"/>
+        <TextBlock x:Name="ProcessBody" Foreground="#526070" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,0"/>
+       </StackPanel>
+      </Border>
+     </Grid>
+     <ScrollViewer x:Name="RowsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed" Margin="0,5,0,0">
+      <StackPanel x:Name="FileRows"/>
+     </ScrollViewer>
+    </Grid>
+   </Border>
+  </Grid>
  </Grid>
  <Grid x:Name="Shade" Background="#990C131B" Visibility="Collapsed">
   <Border Background="White" Width="598" CornerRadius="16" Padding="32" VerticalAlignment="Center">

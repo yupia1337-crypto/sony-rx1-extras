@@ -2,18 +2,28 @@
 
 [English](unpack.en.md) · [研究手册](README.md) · [功能映射](mapping.md)
 
-**把输入拖到 `Unpack.cmd` 即可。** 工具按内容自动识别四类输入，提取初代 DSC-RX1 的 17 个研究文件，并在 `research-output/rx1-…/report.json` 生成清单。无需挂载镜像，也不需要管理员权限。
+在 **备份与解包** 中选 **备份并解包** 从相机读取，或选 **打开镜像**、**打开文件夹** 处理本地文件。点 **查看结果文件夹** 查看本次输出。 [图文步骤](../use.md)
+
+实机备份脚本在产品代码 `0080812147`、固件 1.00 的初代 RX1 上读回 95 MiB。1.01.00 桌面程序离线打开同一份镜像，提取到全部 16 个共享库。`key_config.bin` 在该分区中未找到。 [实机验证](../field-notes.md)
+
+界面结果在 `%LOCALAPPDATA%\sony-rx1-extras\research-output`。源码中的 `BackupRX1.cmd` 和 `Unpack.cmd` 写入项目内的 `research-output`。
 
 | 输入 | 怎么辨认 | 当前验证范围 |
 | --- | --- | --- |
 | 文件系统目录 | 已经解开的目录，文件可以放在任意嵌套子目录 | 机身采集目录实测 17/17 |
 | ZIP 或 TAR | 普通归档；TAR 支持 gzip、bz2、xz | 合成归档测试 17/17 |
-| TPZL 应用分区备份 | 文件开头是 ASCII `TPZL`。日版 J1 的 `/dev/nflasha8` 为 99,614,720 字节（95 MiB），含 946 个 64 KiB 条目 | 合成 TPZL（原始块和 LZ77 块）通过；真实 J1 分区待实测 |
+| 应用分区备份 | TPZL · `/dev/nflasha8` · 95 MiB · 946 条目 | `0080812147` · 16/17 · 缺少 `key_config.bin` |
 | 已解码的 ext2 镜像 | 文件偏移 `0x438` 处是 `53 EF`（ext2 超级块魔数） | 合成 ext2（嵌套目录、16,468,000 字节大文件、间接块）通过 |
 
 Sony 零售升级程序、整片 NAND 和上述四类以外的容器会被拒绝，退出码为 1，并说明未识别原因。官方开源包 `linux-kernel.tar.gz` 只有内核源码，实测 0/17。
 
-## Windows 操作
+## Windows 图形界面和命令行
+
+便携版打开 RX1.exe，选择「备份与解包」。系统盘预留 336 MiB。初代 DSC-RX1 固件 1.00，产品代码 0080812110 或 0080812147，选择海量存储器后接线。备份时请保持连接，读回后自动解包。已有镜像的用户可以直接离线解包。
+
+### 从源码运行
+
+若需要从机身备份，先运行 `Build.cmd`，再双击 `BackupRX1.cmd`。下方步骤用于离线文件。
 
 1. [下载项目源码](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)并全部解压。`Unpack.cmd` 在源码根目录。已安装 Python 3.10+ 可直接使用，否则先双击一次 [Build.cmd](../build.md) 准备运行环境。
 2. 把自己的目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像拖到 **Unpack.cmd**。也可以双击后粘贴路径，按回车。路径可以包含空格和中文。
@@ -68,10 +78,9 @@ python -B tools/test_unpack.py
 
 ## 拿到应用分区后继续查什么
 
-日版 J1 的应用分区研究给出了两条可直接复查的线索：
+产品代码 0080812147 的应用分区包含 447 个普通文件。原厂按键配置由设置服务提供。离线回放原厂读取函数时，使用此前单独采集的 `key_config.bin` 复现了 461 条按键记录。无需为了这个缺项重复备份分区。
 
-- 解码后的应用文件系统覆盖 18 个目录、470 个条目，没有独立的 `av-cam.bin`。因此 `av-cam.bin` 不计入现有 17 项，缺少它仍可完成应用层研究。
-- 在解码镜像中搜索文件名时，`/bin/im.elf` 的文件偏移 `0x3430` 出现路径 `/system/av-cam.bin`，完整字符串为 `fn=/system/av-cam.bin load=1 debug=1`。这条加载路径可以单独记录，用来继续追踪 `av-cam.bin` 所属的物理分区。
+[日版 J1 机主的记录](https://github.com/huchenz1/sony-rx1-ram-unlock/issues/1#issuecomment-8209117755) 提到 `/bin/im.elf` 中的影像固件路径。0080812147 的镜像也在这里发现了引用，分区内没有独立的 `av-cam.bin`。文件所在的物理分区仍待确认。
 
 拿到自己的备份后，把报告里的 `source` 与实际文件对应起来，再按[功能映射](mapping.md)、[实验记录](experiments.md)和[待解决问题](questions.md)继续研究。
 
@@ -81,4 +90,4 @@ python -B tools/test_unpack.py
 - `tools/rx1_image.py`：独立的 TPZL 解码和 ext2 只读扫描模块，只依赖 Python 标准库，源码 ZIP 不含 `deps/` 也能直接运行。TPZL 解码和 ext2 inode/间接块读取思路来自 [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) 的 `decode_tpzl_image`、`inflate_lz77_4k` 和 `ext2_locate_file`（MIT 许可），本仓库增加了边界校验、明确的错误类型、全目录遍历和嵌套目录支持。
 - `tools/test_unpack.py`：合成目录、ZIP、TAR、ext2 和 TPZL 测试，以及全新源码目录的独立运行检查。修改输入格式或提取规则后运行 `python -B tools/test_unpack.py`。
 
-当前实测：机身采集目录 17/17，官方内核源码归档 0/17；合成 ext2 和 TPZL 样本全部通过。真实 J1 应用分区备份尚未在本地验证，拿到 `/dev/nflasha8` 后直接拖到 `Unpack.cmd`，报告会按文件列出可读数量和缺失项。
+机身采集目录为 17/17，该目录另有一份此前采集的按键配置。单独的应用分区镜像为 16/17，官方 Linux 内核源码归档为 0/17。

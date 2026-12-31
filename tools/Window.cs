@@ -44,6 +44,7 @@ internal partial class Desktop
             Paint();
         };
         B("Help").Click += delegate { Show("help"); };
+        InitArchive();
         B("Demo").Click += delegate { example=0; Show("demo"); };
         B("Detect").Click += async delegate { if (!busy) await Start("status"); };
         B("Apply").Click += delegate { if (CanApply()) Show("apply"); };
@@ -63,6 +64,7 @@ internal partial class Desktop
             string action = dialog;
             if (action=="demo") { example = (example+1)%4; Show("demo"); return; }
             Dismiss();
+            if (action=="backup" && archive && !busy) { await RunArchive("backup",null); return; }
             if ((action=="apply" && CanApply()) || (action=="restore" && CanRestore())) await Start(action);
         };
         Paint();
@@ -100,6 +102,7 @@ internal partial class Desktop
         StyleButton("Apply",CanApply(),CanApply());
         StyleButton("Restore",CanRestore(),state=="incomplete");
         B("Help").IsEnabled = B("Demo").IsEnabled = !busy;
+        PaintArchive();
     }
 
     void Show(string mode)
@@ -107,8 +110,16 @@ internal partial class Desktop
         if (busy) return;
         dialog = mode;
         string title,body,ok;
-        bool edit = mode=="apply" || mode=="restore";
-        if (mode=="help") {
+        bool edit = mode=="apply" || mode=="restore" || mode=="backup";
+        if (mode=="backup") {
+            title = T("备份应用分区并解包？","Back up the application partition?");
+            body = T("请确认相机电量充足、USB 已设为海量存储器，并关闭照片导入软件。\n\n工具会临时切换 USB 服务模式，只读取应用分区。请保持连接，直到相机返回海量存储器模式。\n\n请在系统盘预留 336 MiB。原始镜像和文件清单会保存在当前 Windows 账户下。","Charge the camera, select Mass Storage and close photo import apps.\n\nUSB will briefly switch to service mode to read the application partition. Keep the cable connected until the camera returns to Mass Storage.\n\nAllow 336 MiB on the system drive. The image and file list stay in your Windows profile.");
+            ok = T("开始备份","Start backup");
+        } else if (mode=="help" && archive) {
+            title = T("备份与解包","Backup & Extract");
+            body = T("连接相机后点「备份并解包」，或点「打开镜像」选择已有的 application.img。选择文件夹可以整理已解开的文件。\n\n每次新建一个结果文件夹。备份包含应用分区，照片请单独导入。报告中 16/17 表示找到 16 项，可向下滚动查看每一项。\n\n结果位置  %LOCALAPPDATA%\\sony-rx1-extras\\research-output","Choose Back up & extract with a connected camera, Open image for an existing application.img, or Open folder for files already extracted.\n\nEach run has a separate folder. Import photos separately. A 16/17 result means 16 requested files were found. Scroll through the list for details.\n\nLocation  %LOCALAPPDATA%\\sony-rx1-extras\\research-output");
+            ok = T("知道了","Got it");
+        } else if (mode=="help") {
             title = T("第一次使用","Getting started");
             body = T("1   在相机菜单中选择「设定菜单第 3 页 → USB 连接 → 海量存储器」。确保电量充足，使用数据线只连接一台 RX1。\n\n2   点击「检测相机」。检测通过后，点击「启用背盘 ISO」并确认。操作期间保持连接。\n\n3   看到已启用提示，等读写灯熄灭后安全弹出。选 A 档和 ISO 400，退出菜单，再转动机背 DISP 圆盘。\n\n恢复时，在同一台电脑上检测相机，再选「恢复原厂背盘」。连接异常时点下方「USB 帮助」。","1   Set USB Connection to Mass Storage in Setup. Charge the battery and connect one RX1 with a data cable.\n\n2   Choose Detect camera. When ready, choose Enable wheel ISO and confirm. Keep the cable connected.\n\n3   Once enabled, wait for the access lamp to go out. Safely eject. Select A and ISO 400, leave the menu and turn the rear DISP wheel.\n\nTo undo, detect on this PC and choose Restore wheel. Select USB help for connection issues.");
             ok = T("知道了","Got it");
@@ -201,7 +212,7 @@ internal partial class Desktop
         {"active_alone",new[]{"已启用 · 恢复记录在其他位置","Enabled · Recovery record unavailable","可正常试拍。需要恢复时，请在原电脑和原 Windows 账户下检测，使用启用时保存的记录。","You can use the wheel. To restore, use the original PC and Windows account with its recovery record."}},
         {"incomplete",new[]{"上次操作未完成","Interrupted change","已找到本机恢复记录。确认连接的是原机，选择「恢复原厂背盘」，再重新检测。","Recovery record found. Verify the same body is connected, choose Restore wheel, then detect again."}},
         {"record",new[]{"请检查恢复记录","Check the recovery record","请在启用功能时的电脑和 Windows 账户下重试。保留 pending.json，按使用指南中的恢复步骤处理。","Use the same PC and Windows account as before. Keep pending.json and follow the recovery guide."}},
-        {"model",new[]{"请核对相机版本","Check the camera version","当前版本适用于初代 DSC-RX1、固件 1.00、产品代码 0080812110。请查看相机设置中的版本信息。","This release supports the original DSC-RX1, firmware 1.00, product code 0080812110. Check Version in Setup."}},
+        {"model",new[]{"请核对背盘功能的适用机型","Check wheel compatibility","背盘功能适用于 DSC-RX1、固件 1.00、产品代码 0080812110。产品代码 0080812147 可切换到「备份与解包」。","Wheel control requires DSC-RX1 1.00, code 0080812110. For 0080812147, use Backup & Extract."}},
         {"library",new[]{"电脑缺少 USB 运行库","USB library missing","点「使用指南 → USB 帮助」准备 64 位 libusb。完成后重新打开程序，点击「检测相机」。","Follow the USB steps in docs/use.en.md to set up 64-bit libusb. Reopen the app and choose Detect camera."}},
         {"driver",new[]{"请检查 USB 驱动","Check the USB driver","关闭其他相机软件，检查设备管理器中的 RX1 状态，再点击「检测相机」。详见「使用指南 → USB 帮助」。","Close other camera software. Check the RX1 in Device Manager and try again. See docs/use.en.md."}},
         {"mode",new[]{"请检查 USB 连接模式","Check USB mode","在相机设置中选择「USB 连接 → 海量存储器」，重新接线，再点击「检测相机」。","Set USB Connection to Mass Storage in Setup. Reconnect the cable and choose Detect camera."}},

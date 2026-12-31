@@ -1,8 +1,23 @@
-# 初代 DSC-RX1 背盘记录
+# 初代 DSC-RX1 实机与软件验证记录
 
 [English](field-notes.en.md) · [逆向研究手册](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md) · [换电对照步骤](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.md#q1)
 
-## 结果和范围
+## 1.01.00 · 实机验证
+
+实机备份脚本在产品代码 `0080812147`、固件 1.00 的初代 RX1 上读回 95 MiB。1.01.00 桌面程序离线打开同一份镜像，提取到全部 16 个共享库。`key_config.bin` 在该分区中未找到。
+
+| 环节 | 结果 |
+| --- | --- |
+| 实机连接 | BackupRX1.cmd 0.01.01 通过机型与固件检查，读取应用分区后返回海量存储器模式 |
+| 原始镜像 | `application.img` · 99,614,720 字节，946 个 TPZL 条目 |
+| ext2 | 61,997,056 字节，18 个目录，447 个普通文件 |
+| 桌面端 | 中英文各 25 种背盘状态、8 种备份状态、7 个弹窗。桌面程序在离屏测试中调用便携版解包流程，读取实际镜像并生成报告 |
+
+首次读取发现旧版仅接受 0080812110，更新后为备份单独核对产品代码。修正连续 USB 传输中断后读完 95 MiB。背盘加载仍限定 0080812110。图形界面直接连接相机并走完备份流程尚待实测。
+
+[图文教程](use.md) · [文件用途](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md)
+
+## 背盘验证
 
 | 版本 | 已观察到 | 尚待验证 |
 | --- | --- | --- |

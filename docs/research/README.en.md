@@ -2,7 +2,9 @@
 
 [中文](README.md) · [Function map](mapping.en.md) · [Experiments](experiments.en.md) · [Open questions and report template](questions.en.md) · [Home](../../README.en.md)
 
-[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](unpack.en.md) · Source download includes `Unpack.cmd`
+[Backup and extraction · 16/17 camera result and file descriptions](unpack.en.md)
+
+The backup script read 95 MiB from an original RX1 with product code `0080812147` and firmware 1.00. The 1.01.00 desktop workflow reopened that image offline and extracted all 16 libraries. The partition lacked `key_config.bin`.
 
 **The goal is to keep both rear-wheel ISO and AUTO protection after a battery swap.** On one DSC-RX1, prototype 0.05.00 changed fixed ISO in both directions in P/A/S/M. AUTO held after a single click in A. The owner reported losing the shortcut after removing the battery. In offline replay, restoring the wheel assignment alone made AUTO jump to ISO 50. Start by checking both behaviors.
 

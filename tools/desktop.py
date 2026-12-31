@@ -1,4 +1,4 @@
-"""Bridge for the Windows window. Only a short state code reaches the UI."""
+"""Bridge for the Windows window. Wheel commands return a state code. Archive jobs stream JSON events."""
 import contextlib
 import io
 import json
@@ -73,6 +73,9 @@ def classify(error):
 
 if __name__ == "__main__":
     path = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "sony-rx1-extras" / "pending.json"
+    if sys.argv[1:] in (["backup"], ["extract"]):
+        from tools.archive_ui import run
+        sys.exit(run(sys.argv[1], path.parent, environment, classify))
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         try:
             result = handle(sys.argv[1], path)

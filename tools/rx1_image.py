@@ -83,7 +83,7 @@ def inflate_lz77_4k(stream: io.BytesIO) -> bytes:
     raise InputError(f"Unknown TPZL chunk type {kind:#x} / 未知 TPZL 块类型")
 
 
-def decode_tpzl(data: bytes) -> bytes:
+def decode_tpzl(data: bytes, progress=None) -> bytes:
     """Decode a TPZL application partition image into an ext2 image."""
     if len(data) < 16:
         raise InputError("Truncated TPZL header / TPZL 头不完整")
@@ -135,6 +135,8 @@ def decode_tpzl(data: bytes) -> bytes:
             raise InputError(
                 f"TPZL entry {index} has invalid trailing bytes / TPZL 条目 {index} 尾部异常"
             )
+        if progress and ((index + 1) % 10 == 0 or index + 1 == entries):
+            progress("decode", done=index + 1, total=entries)
     return bytes(out)
 
 

@@ -2,12 +2,12 @@
 
 [中文](build.md) · [Camera user guide](use.en.md) · [Download source ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+[Application backup and extraction](research/unpack.en.md) · [Camera verification](field-notes.en.md)
 
 ## Run it first
 
 1. On Windows 10/11 x64, extract the source ZIP to a local folder such as `C:\RX1`. Open the folder containing `Build.cmd` in [VS Code](https://code.visualstudio.com/).
-2. Double-click **Build.cmd**. The first build downloads Python and dependencies, compiles the window, checks both languages and tests the wheel and color modules. Leave the camera disconnected.
+2. Double-click **Build.cmd**. The first build downloads Python and dependencies, compiles the window, checks both languages and tests the wheel, color, backup and extraction modules. Leave the camera disconnected.
 3. Open **dist\RX1\RX1.exe** and choose **Offline demo → Simulate one click**. Check that ISO 400 becomes 500. Switch languages at the top right.
 4. Choose Terminal → New Terminal in VS Code. From the source root run these commands in PowerShell. Edit source files and rebuild to refresh the generated app in `dist`.
 
@@ -23,7 +23,7 @@ Look for `Original → Active → Original`. The window illustrates ISO steps. T
 | Task | Open | Check |
 | --- | --- | --- |
 | Window layout or camera drawing | `tools/Main.xaml` | Inspect `build/screens/en-absent.png` after rebuilding |
-| Language, buttons or confirmations | `Paint`, `Messages` and `Show` in `tools/Window.cs` | `tools/Review.cs` covers 25 states and 5 dialogs in each language |
+| Bilingual screens and confirmation dialogs | `tools/Window.cs` · `tools/Archive.cs` · `tools/Main.xaml` | `tools/Review.cs` · 25 wheel states, 8 archive states and 7 dialogs |
 | USB detection and messages | `environment` and `classify` in `tools/desktop.py` | `wheel/test_desktop.py` |
 | ISO steps and limits | `target_iso` in `wheel/iso_step.py` | `wheel/test_iso_step.py` |
 | Live wheel mapping and AUTO guard | `ORDER` and `run` in `wheel/rx1_all_modes.py` | Start with `test_order` in `wheel/test_all_modes.py` |
@@ -71,6 +71,16 @@ After editing the source, run the relevant tests in the same PowerShell window a
 ```
 
 Use `RX1-cli.exe check` and `RX1-cli.exe demo` for command-line checks. CLI actions `status`, `apply` and `restore` operate on the camera immediately. Use the graphical RX1.exe for confirmation prompts.
+
+## From the backup button to the file list
+
+In **Backup & Extract**, choose **Back up & extract** for a camera or **Open image** or **Open folder** for local inputs. Choose **Show results** for the current run.
+
+1. Start at `RunArchive` in `tools/Archive.cs`. It runs the portable `desktop.py` and reads one JSON event per line. `read` reports received bytes and `decode` counts processed entries.
+2. `tools/archive_ui.py` handles `backup` and `extract`. Extraction reads local files directly. In `tools/backup_rx1.py`, `backup_session` checks the model and firmware separately and `backup` starts extraction after ending the camera session.
+3. Run `.\Build.cmd --ci` and inspect both languages under `build/screens`. The portable build runs 62 offline tests including 26 for backup and extraction. Update `tools/test_archive_ui.py` and the `Job` type in `tools/Archive.cs` together when changing events.
+
+The backup script read 95 MiB from an original RX1 with product code `0080812147` and firmware 1.00. The 1.01.00 desktop workflow reopened that image offline and extracted all 16 libraries. The partition lacked `key_config.bin`.
 
 ## Offline unpacking and file extraction
 

@@ -96,15 +96,22 @@ def stage(app):
                 extract(z, member, runtime, member)
     (runtime / "python313._pth").write_text("python313.zip\n.\n..\n", encoding="ascii")
     dependencies(app)
-    for f in ["VERSION", "LICENSE", "rx1.py", "README.md", "README.en.md", "CONTRIBUTING.md",
+    for f in ["VERSION", "LICENSE", "rx1.py", "README.md", "README.en.md", "CONTRIBUTING.md", "Unpack.cmd",
+              "tools/backup_rx1.py", "tools/rx1_image.py", "tools/unpack.py", "tools/archive_ui.py",
+              "tools/test_backup_rx1.py", "tools/test_unpack.py", "tools/test_archive_ui.py",
               "docs/field-notes.md", "docs/field-notes.en.md", "docs/build.md", "docs/build.en.md",
               "docs/use.md", "docs/use.en.md",
               "android/README.md", "color/README.md", "color/pasm_profile.py", "color/test_profiles.py",
               "color/YUPIA-Club-RX1-0.03.00.cube", "color/club-flash-0.01.00.json",
               "color/real-red-0.01.00.json", "color/yangtao-deep-0.02.00.json",
               "color/yangtao-pasm-0.04.00.json", "color/yangtao-scn-0.03.00.json"]:
-        (app / f).parent.mkdir(exist_ok=True)
+        (app / f).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(ROOT / f, app / f)
+    research = app / "docs/research"
+    research.mkdir()
+    for name in ("README", "experiments", "mapping", "questions", "unpack"):
+        for ext in (".md", ".en.md"):
+            shutil.copyfile(ROOT / "docs/research" / (name + ext), research / (name + ext))
     (app / "wheel").mkdir()
     for f in ["__init__", "demo", "iso_step", "rx1_all_modes", "rx1_wheel",
               "test_all_modes", "test_desktop", "test_iso_step", "test_public", "test_wheel"]:
@@ -119,8 +126,10 @@ def run(app, args):
 
 def verify(app):
     python = app / "runtime/python.exe"
-    for suite in ["wheel", "color"]:
+    for suite in ["wheel", "color", "tools"]:
         run(app, [python, "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", suite])
+    for script in (app / "tools").glob("test_*.py"):
+        script.unlink()
     exe = app / "RX1-cli.exe"
     run(app, [exe, "check"])
     demo = subprocess.check_output([exe, "demo"], cwd=app, encoding="utf-8")
@@ -178,18 +187,25 @@ def main():
         compiler = WIN / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
         wpf = compiler.parent / "WPF"
         common = [compiler, "/nologo", "/codepage:65001", "/platform:x64", "/optimize+"]
-        ui = [*common, "/r:System.Xaml.dll", *[f"/r:{wpf / (x + '.dll')}" for x in
+        ui = [*common, "/r:System.Xaml.dll", "/r:System.Windows.Forms.dll", "/r:System.Web.Extensions.dll", *[f"/r:{wpf / (x + '.dll')}" for x in
               ("WindowsBase", "PresentationCore", "PresentationFramework")],
               f"/resource:{ROOT / 'tools/Main.xaml'},Main.xaml"]
         run(app, [*common, "/out:RX1-cli.exe", ROOT / "tools/Launcher.cs"])
         run(app, [*ui, "/target:winexe", "/main:Gui", "/out:RX1.exe",
-                  ROOT / "tools/Launcher.cs", ROOT / "tools/Gui.cs", ROOT / "tools/Window.cs"])
-        run(app, [*ui, "/out:Review.exe", ROOT / "tools/Review.cs", ROOT / "tools/Window.cs"])
-        run(app, [app / "Review.exe", BUILD / "screens"])
+                  ROOT / "tools/Launcher.cs", ROOT / "tools/Gui.cs", ROOT / "tools/Window.cs", ROOT / "tools/Archive.cs"])
+        run(app, [*ui, "/out:Review.exe", ROOT / "tools/Review.cs", ROOT / "tools/Window.cs", ROOT / "tools/Archive.cs"])
+        from unpack import PURPOSE
+        screens = BUILD / "screens"
+        screens.mkdir(exist_ok=True)
+        preview = dict(stage="result", size=95*1024*1024, kind="tpzl", rows=[
+            dict(name=k, status="missing" if k=="key_config.bin" else "ok", **v)
+            for k, v in PURPOSE.items()])
+        (screens / "review.json").write_text(json.dumps(preview), encoding="utf8")
+        run(app, [app / "Review.exe", screens])
         (app / "Review.exe").unlink()
         (app / "docs/images").mkdir()
         for language in ("zh", "en"):
-            for state in ("absent", "original", "active"):
+            for state in ("absent", "original", "active", "backup", "result"):
                 name = f"{language}-{state}.png"
                 shutil.copyfile(BUILD / "screens" / name, app / "docs/images" / name)
         build_guides(app)

@@ -1,34 +1,34 @@
-# RX1 Extras · Rear-wheel ISO
+# RX1 Extras · Wheel ISO and application backup
 
-[中文](README.md)  ·  **[Download the Windows portable app 1.00.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip)**  ·  [All releases](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
+[中文](README.md) · **[Download for Windows 1.01.00](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.01.00/sony-rx1-extras-1.01.00-win-x64.zip)** · [All releases](https://github.com/yupia1337-crypto/sony-rx1-extras/releases)
 
-[Extract 17 research files from a folder, ZIP/TAR, TPZL partition backup or ext2 image](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · Source download includes `Unpack.cmd`
+For the original Sony DSC-RX1 on Windows 10/11 x64. Download the ZIP, choose Extract All, open the RX1 folder and double-click **RX1.exe**. Switch languages at the top right.
 
-Turn the **rear DISP wheel** to change ISO while shooting. Each click moves about a third of a stop at fixed ISO. AUTO stays on AUTO. In M mode the top dial still sets shutter speed.
+| Task | Choose at the top | Compatibility |
+| --- | --- | --- |
+| Save the application partition and extract files | Backup & Extract → Back up & extract | Firmware 1.00 · `0080812110` / `0080812147` |
+| Extract from local files | Backup & Extract → Open image or Open folder | No camera required |
+| Turn the DISP wheel to change ISO | Wheel ISO → Detect camera | Firmware 1.00 · `0080812110` |
 
-| What would you like to do? | Start here |
-| --- | --- |
-| Use the wheel on your camera | [Illustrated setup, shooting and recovery guide](docs/use.en.md) |
-| Change the app | [Build from source, find the code and make your first change](docs/build.en.md) |
-| Extract research files | [Unpack guide · drop your folder, archive, TPZL partition backup or ext2 image onto Unpack.cmd](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) |
-| Continue reverse engineering | [Five-minute offline check](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Function map](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.en.md) · [Experiments](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.en.md) |
-| Keep the shortcut after a battery swap | [Field notes](docs/field-notes.en.md) · [Open questions and report template](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md) · [Join the discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
+## Backup & Extract
 
-![The Windows app highlights the rear wheel in orange](docs/images/en-absent.png)
+![Camera and offline options](docs/images/en-backup.png)
 
-## First use
+Set **MENU → Setup page 3 → USB Connection → Mass Storage** and connect a data cable. Choose Back up & extract and confirm. Keep the camera connected. The app saves `application.img`, extracts the files and lists the results. Choose Show results to find the image and report. Import photos separately.
 
-1. [Download the portable ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/releases/download/v1.00.00/sony-rx1-extras-1.00.00-win-x64.zip), choose **Extract All**, open the `RX1` folder and double-click **RX1.exe**. Try **Offline demo** first. Switch languages at the top right.
-2. On the camera, select **MENU → Setup page 3 → USB Connection → Mass Storage**. Turn the camera on and connect it with a USB data cable. See [USB help](docs/use.en.md#usb) if prompted.
-3. Click **Detect camera**. At **Original wheel · Ready**, choose **Enable wheel ISO** and confirm.
-4. At **Rear-wheel ISO enabled**, wait for the access lamp to go out and safely eject. Select A and ISO 400, leave the menu and turn the wheel highlighted above.
+**Camera result** — The backup script read 95 MiB from an RX1 with product code `0080812147`. The new desktop workflow opened that image offline and found all 16 libraries. The partition lacked the 17th item, `key_config.bin`.
 
-For Windows 10/11 x64 and the original DSC-RX1, firmware 1.00, product code `0080812110`. Detection checks the model and firmware. The shortcut lives in RAM. Check again after a battery swap. To undo it, detect the same camera on the original Windows account and PC, then choose **Restore wheel**.
+## Rear-wheel ISO
 
-## Field results and credits
+![Orange ring around the rear DISP wheel](docs/images/en-absent.png)
 
-On one original RX1, the prototype adjusted fixed ISO in P/A/S/M, kept AUTO in A mode and preserved shutter control in M. Version 1.00.00 adds a bilingual desktop interface. It has passed offline and layout checks. [Hardware reports](https://github.com/yupia1337-crypto/sony-rx1-extras/issues) are welcome.
+On a compatible body, choose Enable wheel ISO after detection. Each click changes fixed ISO by about a third of a stop. AUTO stays on AUTO. Detect again after changing the battery. Try Offline demo first.
 
-Maintained by [yupia1337-crypto](https://github.com/yupia1337-crypto). Thanks to [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) for model checks and address translation, and [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) for camera communication. This project provides the wheel mapping, AUTO guard, selective restore, desktop app and tests.
+## Guides and development
 
-[Android OTG reader](android/) · [Desktop LUT and color experiments](color/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+- [Illustrated guide and USB help](docs/use.en.md) · [Field notes](docs/field-notes.en.md)
+- [Extraction and all 17 file descriptions](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md) · [Build and code map](docs/build.en.md)
+- [Research handbook](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Function map](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.en.md) · [Experiments](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.en.md) · [Open questions](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md)
+- [Help keep wheel ISO after battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) · [Contributing](CONTRIBUTING.md) · [Android OTG](android/) · [Color experiments](color/)
+
+Maintained by [yupia1337-crypto](https://github.com/yupia1337-crypto). Thanks to [huchenz1/sony-rx1-ram-unlock](https://github.com/huchenz1/sony-rx1-ram-unlock) and [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) for model checks, extraction references and camera communication. [MIT](LICENSE)

@@ -2,12 +2,12 @@
 
 [English](build.en.md) · [只想拍照？打开使用教程](use.md) · [下载源码 ZIP](https://github.com/yupia1337-crypto/sony-rx1-extras/archive/refs/heads/main.zip)
 
-[从目录、ZIP/TAR、TPZL 应用分区备份或 ext2 镜像一键提取 17 个研究文件](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.md) · 源码内含 `Unpack.cmd`
+[应用分区备份与解包](research/unpack.md) · [实机验证](field-notes.md)
 
 ## 先跑起来
 
 1. Windows 10/11 x64 上将源码 ZIP 全部解压到本地目录，例如 `C:\RX1`。用 [VS Code](https://code.visualstudio.com/) 打开包含 `Build.cmd` 的文件夹。
-2. 双击 **Build.cmd**。首次联网自动准备 Python 和依赖，编译窗口，检查两种语言的界面，再跑背盘和配色测试。相机可以保持断开。
+2. 双击 **Build.cmd**。首次联网自动准备 Python 和依赖，编译窗口，检查两种语言的界面，再跑背盘、配色、备份与解包测试。相机可以保持断开。
 3. 打开 **dist\RX1\RX1.exe**，点「离线演示 → 模拟转一格」。确认 ISO 400 变成 500。右上角可以切换语言。
 4. 在 VS Code 里选“终端 → 新建终端”，使用 PowerShell。在源码根目录运行下方命令。修改源码后重新构建，`dist` 下的文件由构建脚本生成。
 
@@ -23,7 +23,7 @@
 | 想改什么 | 先看哪个文件 | 怎么验证 |
 | --- | --- | --- |
 | 窗口布局与背盘图 | `tools/Main.xaml` | 构建后打开 `build/screens/zh-absent.png` |
-| 双语提示、按钮和确认框 | `tools/Window.cs` 的 `Paint`、`Messages`、`Show` | `tools/Review.cs` 检查两种语言、25 个状态、5 个弹窗 |
+| 中英文界面与确认框 | `tools/Window.cs` · `tools/Archive.cs` · `tools/Main.xaml` | `tools/Review.cs` · 25 种背盘状态、8 种备份状态和 7 个弹窗 |
 | USB 环境和错误提示 | `tools/desktop.py` 的 `environment`、`classify` | `wheel/test_desktop.py` |
 | ISO 数值和边界 | `wheel/iso_step.py` 的 `target_iso` | `wheel/test_iso_step.py` |
 | 真机背盘和 AUTO 保护 | `wheel/rx1_all_modes.py` 的 `ORDER`、`run` | 从 `wheel/test_all_modes.py` 的 `test_order` 开始 |
@@ -71,6 +71,16 @@ $py = '.\build\python-3.13.12\python.exe'
 ```
 
 使用 `RX1-cli.exe check` 和 `RX1-cli.exe demo` 可做命令行检查。命令行的 `status`、`apply` 和 `restore` 会直接执行相机操作。日常使用推荐双击 `RX1.exe`，按图形界面的确认提示操作。
+
+## 备份按钮到文件清单
+
+在 **备份与解包** 中选 **备份并解包** 从相机读取，或选 **打开镜像**、**打开文件夹** 处理本地文件。点 **查看结果文件夹** 查看本次输出。
+
+1. 从 `tools/Archive.cs` 的 `RunArchive` 进入。它启动便携包里的 `desktop.py`，逐行接收 JSON。`read` 显示实际字节数，`decode` 显示已处理条目数。
+2. `tools/archive_ui.py` 分派 `backup` 和 `extract`。后者直接读本地文件。`tools/backup_rx1.py` 中的 `backup_session` 单独检查机型和固件，`backup` 在退出相机会话后调用解包器。
+3. 运行 `.\Build.cmd --ci`，在 `build/screens` 查看双语截图。构建会用便携环境执行 62 项离线测试，其中 26 项覆盖备份和解包。新增或修改结果字段时同步修改 `tools/test_archive_ui.py` 和 `tools/Archive.cs` 的 `Job`。
+
+实机备份脚本在产品代码 `0080812147`、固件 1.00 的初代 RX1 上读回 95 MiB。1.01.00 桌面程序离线打开同一份镜像，提取到全部 16 个共享库。`key_config.bin` 在该分区中未找到。
 
 ## 离线解包与文件提取
 

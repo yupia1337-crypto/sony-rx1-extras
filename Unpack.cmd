@@ -10,6 +10,8 @@ if not exist "tools\unpack.py" (
 )
 set "python=build\python-3.13.12\python.exe"
 if exist "%python%" goto run
+set "python=runtime\python.exe"
+if exist "%python%" goto run
 set "python=python"
 python -B -c "import sys;sys.exit(sys.version_info < (3,10))" >nul 2>&1
 if not errorlevel 1 goto run

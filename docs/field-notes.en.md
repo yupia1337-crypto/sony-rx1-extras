@@ -1,10 +1,25 @@
-# Rear-wheel ISO on the original DSC-RX1
+# Original DSC-RX1 field notes and software checks
 
 [中文](field-notes.md) · [Setup and use](../README.en.md) · [Battery-swap discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1)
 
 [Research handbook](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Battery-swap comparison](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md#q1)
 
-## What worked on the camera?
+## 1.01.00 · Camera verification
+
+The backup script read 95 MiB from an original RX1 with product code `0080812147` and firmware 1.00. The 1.01.00 desktop workflow reopened that image offline and extracted all 16 libraries. The partition lacked `key_config.bin`.
+
+| Step | Observed result |
+| --- | --- |
+| On camera | BackupRX1.cmd 0.01.01 checked the body and firmware, read the application partition and returned to Mass Storage |
+| Raw image | `application.img` · 99,614,720 bytes, 946 TPZL entries |
+| ext2 | 61,997,056 bytes, 18 directories, 447 regular files |
+| Desktop | 25 wheel states, 8 archive states and 7 dialogs in each language. An off-screen desktop test ran the portable extraction workflow on the camera image and produced a report |
+
+The first attempt exposed the old 0080812110 restriction. Backup now checks product codes separately. A fix for interrupted USB transfers allowed the full 95 MiB read. Wheel loading still requires 0080812110. A live backup initiated from the graphical interface remains to be tested.
+
+[Illustrated guide](use.en.md) · [What the files do](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/unpack.en.md)
+
+## Wheel verification
 
 | Version | Observed | Still open |
 | --- | --- | --- |
