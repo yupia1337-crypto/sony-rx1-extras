@@ -8,7 +8,8 @@ Turn the **rear DISP wheel** to change ISO while shooting. Each click moves abou
 | --- | --- |
 | Use the wheel on your camera | [Illustrated setup, shooting and recovery guide](docs/use.en.md) |
 | Change the app | [Build from source, find the code and make your first change](docs/build.en.md) |
-| Keep the shortcut after a battery swap | [Field notes and open questions](docs/field-notes.en.md) · [Join the discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
+| Continue reverse engineering | [Five-minute offline check](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Function map](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.en.md) · [Experiments](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.en.md) |
+| Keep the shortcut after a battery swap | [Field notes](docs/field-notes.en.md) · [Open questions and report template](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md) · [Join the discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
 
 ![The Windows app highlights the rear wheel in orange](docs/images/en-absent.png)
 

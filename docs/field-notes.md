@@ -1,6 +1,6 @@
 # 初代 DSC-RX1 背盘记录
 
-[English](field-notes.en.md)
+[English](field-notes.en.md) · [逆向研究手册](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md) · [换电对照步骤](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.md#q1)
 
 ## 结果和范围
 

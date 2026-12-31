@@ -8,7 +8,8 @@
 | --- | --- |
 | 在相机上使用 | [图文教程 · 连接、启用、试拍和恢复](docs/use.md) |
 | 修改功能 | [开发教程 · 一键构建、源码地图和第一个改动](docs/build.md) |
-| 研究换电后保留设置 | [已有实测和待解决的问题](docs/field-notes.md) · [参与讨论](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
+| 接着做逆向研究 | [五分钟离线复查](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md) · [功能映射](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/mapping.md) · [实验记录](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.md) |
+| 研究换电后保留设置 | [实测记录](docs/field-notes.md) · [待解决问题与报告模板](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.md) · [参与讨论](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1) |
 
 ![中英文图形界面，橙色圆圈标出背盘位置](docs/images/zh-absent.png)
 

@@ -71,6 +71,8 @@ Use `RX1-cli.exe check` and `RX1-cli.exe demo` for command-line checks. CLI acti
 
 ## Battery-swap research
 
+Run the three commands in the [research handbook](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) to check both AUTO modes and all four fixed endpoints. The [four control cases](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.en.md#e2) show why restoring the wheel assignment alone can move AUTO to 50.
+
 Read the [field notes](field-notes.en.md) and [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). A simulated reapply after reset already works. The goal is two battery swaps with fixed ISO and AUTO protection intact, no external reload, and normal shutter, playback and color behavior. Native menu observations, offline reproductions and rollback tests are welcome.
 
 ## Build environment

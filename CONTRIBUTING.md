@@ -1,5 +1,7 @@
 # Contributing · 参与开发
 
+[逆向研究手册](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md) · [中文报告模板](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.md#report) · [Research handbook](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Report template](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md#report)
+
 The main open question is [keeping rear-wheel ISO across battery swaps](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1). A reproducible observation or a failing simulator test is useful. Please separate actual hardware results from simulations, and keep personal and device data out of contributions.
 
 ## Build from a source ZIP · 从源码 ZIP 构建

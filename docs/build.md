@@ -71,6 +71,8 @@ $py = '.\build\python-3.13.12\python.exe'
 
 ## 换电保留研究
 
+从[逆向研究手册](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.md)运行三条命令，核对两种 AUTO 和四个固定档端点。再读[四组对照实验](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/experiments.md#e2)，看为什么只恢复背盘映射会让 AUTO 跳到 50。
+
 先读 [实测记录](field-notes.md) 和 [Issue #1](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1)。目前已验证重新加载能恢复临时映射。研究目标是取出电池两次，重新开机后仍能用背盘调固定 ISO，AUTO 保持自动，同时保留快门、回放和原有配色。欢迎提交原厂菜单观察、离线复现和撤回测试。
 
 ## 构建环境

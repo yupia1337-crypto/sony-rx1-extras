@@ -2,6 +2,8 @@
 
 [中文](field-notes.md) · [Setup and use](../README.en.md) · [Battery-swap discussion](https://github.com/yupia1337-crypto/sony-rx1-extras/issues/1)
 
+[Research handbook](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/README.en.md) · [Battery-swap comparison](https://github.com/yupia1337-crypto/sony-rx1-extras/blob/main/docs/research/questions.en.md#q1)
+
 ## What worked on the camera?
 
 | Version | Observed | Still open |
